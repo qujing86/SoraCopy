@@ -1,0 +1,11 @@
+SoraCopy V01.1 for Windows 11 x64
+
+源码目录中使用 PowerShell 7 和 .NET SDK 8 的 Roslyn 编译器，运行 .\build.ps1 生成 SoraCopy.exe。最终程序为 64 位 .NET Framework 4.8 WPF。ICO、头像和 FX5Thumb.dll 已包含在项目中，直接编译即可。
+.\build.ps1 -Test 生成 Check.exe。运行 python TestCamera.py 可以用 Pillow 创建合成的 JPG、XML 等测试文件，核对机型转换、抽样数量、日期、冲突优先级、校验与自动重用。测试数据保存在 CameraFixtures-* 目录中。
+.\build.ps1 -Render 生成开发测试工具 Render.exe。无参数生成演示截图，有两个路径参数时会进行真实拷贝并尝试关联缩略图，因此仅应使用独立测试目录。正式程序不含此测试入口。
+Brand.py 可用 Pillow 从用户的原始方形头像重新生成图标。传入原图路径作为唯一参数。本次取景基于原图白环的几何中心，半径 415 像素。包内只含生成后的资源。FX5Thumb.cpp 和 .def 是随程序嵌入的原生扩展源码。
+机型与元数据格式参考资料
+https://github.com/LibRaw/LibRaw/blob/master/src/tables/cameralist.cpp
+https://github.com/darktable-org/rawspeed/blob/develop/data/cameras.xml
+https://github.com/exiftool/exiftool/tree/master/lib/Image/ExifTool
+这些资料用于核对名称、格式与标签，应用不依赖安装上述库。

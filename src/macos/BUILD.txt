@@ -1,0 +1,20 @@
+SoraCopy Mac.V01.1   |   构建说明
+
+Mac/SoraCopy.csproj 采用 .NET 8、Avalonia 11.3.24、运行时 8.0.34，发布为独立的 osx-arm64 和 osx-x64 应用。Mac/App.cs、Mac/CameraUI.cs 是主界面和相机编辑面板，Mac/Finder.cs 调用 NSWorkspace 设置 Finder 文件图标。Cards.cs、Archive.cs、Metadata.cs、Engine.cs、Link.cs 延续 Windows V01.1 的分类、归档、读写及缩略图配对逻辑，使用 SORA_MAC 选择平台实现。
+
+需要 .NET SDK 8、PowerShell 7、Node.js 及 apple-codesign 0.29.0 (rcodesign)。
+https://github.com/indygreg/apple-platform-rs/releases/tag/apple-codesign%2F0.29.0
+在解压后的源码目录执行
+    ./Mac/build-mac.ps1
+若 rcodesign 不在 PATH，可用 -Signer 指定程序绝对路径。-OutDir 指定构建位置，默认 artifacts。首次还原会访问 NuGet。如果 NUGET_PACKAGES 指向已有本地缓存，可加 -Offline。build-mac.ps1 会生成两个 ZIP，保留 build- 子目录，执行 Mac/verify.cjs 的静态检查。脚本使用临时签名，不包含开发者证书或公证。
+
+图标已生成。Mac/make_icons.py 可用 Python 3 与 Pillow，基于随附的 SoraCopy-1024.png 和 Avatar.png 重新生成 SoraCopy.icns。以下命令检查两份发布 ZIP 中的权限、架构、签名页摘要和版本、应用内容与头像资源。
+    python Mac/verify_zip.py artifacts
+
+可选的 Windows 本地测试使用相同的 Mac 版代码。独立测试目录中执行
+    dotnet build Mac/SoraCopy.csproj -c Release -r win-x64 --self-contained true -p:Check=true -o artifacts/check
+    $env:SORACOPY_CHECK = (Resolve-Path ./artifacts/check/SoraCopy.exe).Path
+    python TestCamera.py
+测试会在 CameraFixtures- 开头的新目录创建合成照片元数据、视频文件头、测试拷贝和记录。fixtures.ps1 可以额外建立 26 个混合分类测试文件。-p:Proof=true 仅供开发者在隔离目录中运行界面测试，会实际向给定测试输出路径写入文件。正式构建不会编入这两个测试入口。
+
+交叉构建时采用独立检查核对临时签名覆盖的内容。rcodesign 0.29.0 的 verify 命令可能因临时签名没有 CMS 证书而报错。静态验证不代表 Apple 授权或公证。在 macOS 原生环境中可用 codesign --verify --deep --strict --verbose=2 SoraCopy.app 继续核验，仍需实机测试启动及 Finder 交互。

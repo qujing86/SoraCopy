@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>SoraCopy</AssemblyName>
+    <RootNamespace>SoraCopy</RootNamespace>
+    <Version>1.1.0</Version>
+    <InformationalVersion>Mac.V01.1</InformationalVersion>
+    <RuntimeFrameworkVersion>8.0.34</RuntimeFrameworkVersion>
+    <StartupObject Condition="'$(Check)'=='true'">Check</StartupObject>
+    <OutputType Condition="'$(Check)'=='true'">Exe</OutputType>
+    <RuntimeIdentifiers>osx-arm64;osx-x64;win-x64</RuntimeIdentifiers>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <DefineConstants>$(DefineConstants);SORA_MAC</DefineConstants>
+    <DefineConstants Condition="'$(Proof)'=='true'">$(DefineConstants);SORA_PROOF</DefineConstants>
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <!-- Offline builds do not need the optional compile-time statistics task. -->
+    <PackageReference Include="Avalonia.BuildServices" Version="11.3.2" PrivateAssets="all" ExcludeAssets="all"/>
+    <Compile Include="../Engine.cs;../Cards.cs;../Link.cs;../Archive.cs;../Metadata.cs" />
+    <Compile Include="../Check.cs" Condition="'$(Check)'=='true'" />
+    <EmbeddedResource Include="../Avatar.png" LogicalName="SoraCopy.Avatar.png"/>
+  </ItemGroup>
+</Project>

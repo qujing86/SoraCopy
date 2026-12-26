@@ -1,0 +1,10 @@
+* text=auto
+*.png binary
+*.jpg binary
+*.icns binary
+*.ico binary
+*.dll binary
+*.ps1 text eol=lf
+*.py text eol=lf
+*.cs text eol=lf
+*.md text eol=lf

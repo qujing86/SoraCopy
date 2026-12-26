@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+ <key>CFBundleName</key><string>SoraCopy</string>
+ <key>CFBundleDisplayName</key><string>SoraCopy</string>
+ <key>CFBundleExecutable</key><string>SoraCopy</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+ <key>CFBundleIdentifier</key><string>app.soracopy.desktop</string>
+ <key>CFBundleShortVersionString</key><string>1.1.0</string>
+ <key>CFBundleVersion</key><string>2</string>
+ <key>CFBundleGetInfoString</key><string>SoraCopy Mac.V01.1</string>
+ <key>CFBundleIconFile</key><string>SoraCopy.icns</string>
+ <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+ <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+ <key>LSMinimumSystemVersion</key><string>12.0</string>
+ <key>LSApplicationCategoryType</key><string>public.app-category.photography</string>
+ <key>NSHighResolutionCapable</key><true/>
+ <key>NSRemovableVolumesUsageDescription</key><string>从您选择的存储卡读取素材，或将素材写入您选择的外置硬盘。</string>
+ <key>NSNetworkVolumesUsageDescription</key><string>读写您选择的网络素材目录。</string>
+ <key>NSDocumentsFolderUsageDescription</key><string>读写您选择的素材和归档文件夹。</string>
+</dict></plist>

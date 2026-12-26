@@ -1,0 +1,308 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ Title="SoraCopy  V01.1  ·  拷卡工作台" Width="960" Height="684" MinWidth="640" MinHeight="456"
+ FontFamily="Segoe UI, Microsoft YaHei UI" Foreground="#F4F6FA" Background="Transparent"
+ WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+ TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="False" SnapsToDevicePixels="True">
+ <shell:WindowChrome.WindowChrome>
+  <shell:WindowChrome CaptionHeight="0" CornerRadius="16" ResizeBorderThickness="7" GlassFrameThickness="-1" UseAeroCaptionButtons="False"/>
+ </shell:WindowChrome.WindowChrome>
+ <Window.Resources>
+  <SolidColorBrush x:Key="Accent" Color="#6BEBCC"/>
+  <SolidColorBrush x:Key="Soft" Color="#236BEBCC"/>
+  <SolidColorBrush x:Key="Edge" Color="#20FFFFFF"/>
+  <SolidColorBrush x:Key="Muted" Color="#A6B1C2"/>
+  <LinearGradientBrush x:Key="Spectra" StartPoint="0,0" EndPoint="1,0">
+   <GradientStop Color="#FF7795" Offset="0"/><GradientStop Color="#FFB975" Offset=".15"/>
+   <GradientStop Color="#FCE581" Offset=".29"/><GradientStop Color="#80EEA5" Offset=".42"/>
+   <GradientStop Color="#54E5E7" Offset=".55"/><GradientStop Color="#719CFF" Offset=".71"/>
+   <GradientStop Color="#B891FF" Offset=".85"/><GradientStop Color="#FA85D7" Offset="1"/>
+  </LinearGradientBrush>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#0FFFFFFF"/><Setter Property="BorderBrush" Value="#1DFFFFFF"/>
+   <Setter Property="Foreground" Value="#F0F4FA"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="14,7"/><Setter Property="FontSize" Value="14"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid><Border x:Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10"/>
+      <Border x:Name="Light" CornerRadius="10"/>
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Light" Property="Background" Value="#18FFFFFF"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Light" Property="Background" Value="#22000000"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Plate" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="#BCC6D5"/><Setter Property="Padding" Value="9,7"/>
+  </Style>
+  <Style x:Key="Panel" TargetType="Border">
+   <Setter Property="CornerRadius" Value="19"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{StaticResource Edge}"/>
+   <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#15CEDBFF"/><GradientStop Color="#08DAE8FF" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="At" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="Sub" TargetType="TextBlock"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{StaticResource Muted}"/></Style>
+  <Style TargetType="TextBox">
+    <Setter Property="FontSize" Value="15"/><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="Transparent"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0,0"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="HorizontalScrollBarVisibility" Value="Hidden"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><Border Background="Transparent"><ScrollViewer VerticalAlignment="Center" x:Name="PART_ContentHost"/></Border></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Foreground" Value="White"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <Grid Background="Transparent">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
+     <ContentPresenter VerticalAlignment="Center"/>
+     <Border x:Name="Switch" Grid.Column="1" Width="40" Height="23" CornerRadius="12" Background="#445268" HorizontalAlignment="Right" VerticalAlignment="Center">
+       <Ellipse x:Name="Dot" Width="17" Height="17" Fill="#EDF1F6" HorizontalAlignment="Left" Margin="3,0"/>
+     </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="{DynamicResource Accent}"/><Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Dot" Property="Fill" Value="#15212C"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Switch" Property="Opacity" Value=".8"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".62"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Input" TargetType="Border">
+   <Setter Property="CornerRadius" Value="11"/><Setter Property="Background" Value="#48070C17"/><Setter Property="BorderBrush" Value="#22FFFFFF"/><Setter Property="BorderThickness" Value="1"/>
+   <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Glyph" TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="FontSize" Value="17"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style TargetType="Slider">
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Slider">
+     <Grid Height="22" Background="Transparent">
+      <Border Height="5" CornerRadius="3" Background="#39465B"/>
+      <Track x:Name="PART_Track">
+       <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" IsTabStop="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Height="5" Background="{DynamicResource Accent}" CornerRadius="3,0,0,3" Margin="0,0,-8,0"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+       <Track.Thumb><Thumb Cursor="Hand" Width="18" Height="18"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="#F3F9FF" Stroke="{DynamicResource Accent}" StrokeThickness="2.5"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+       <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" IsTabStop="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Height="20" Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+      </Track>
+     </Grid>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Viewbox Stretch="Uniform" x:Name="Viewport">
+  <Grid Width="960" Height="684" x:Name="Stage" ClipToBounds="True">
+   <Border x:Name="BasePlate" Background="#10151F" CornerRadius="17" Opacity=".88"/>
+   <Border CornerRadius="17" IsHitTestVisible="False">
+    <Border.Background><RadialGradientBrush Center=".22,-.15" GradientOrigin=".22,-.15" RadiusX=".76" RadiusY=".87">
+     <GradientStop x:Name="Tint" Color="#226AEBCD"/><GradientStop Color="#00091B2E" Offset="1"/>
+    </RadialGradientBrush></Border.Background>
+   </Border>
+   <Border CornerRadius="17" IsHitTestVisible="False">
+    <Border.Background><RadialGradientBrush Center=".98,.88" GradientOrigin=".98,.88" RadiusX=".65" RadiusY=".85">
+     <GradientStop Color="#213F49B3"/><GradientStop Color="#00141C3C" Offset="1"/>
+    </RadialGradientBrush></Border.Background>
+   </Border>
+   <Border x:Name="DragStrip" Background="Transparent" VerticalAlignment="Top" Height="88"/>
+   <Canvas>
+    <StackPanel Canvas.Left="35" Canvas.Top="24" Orientation="Horizontal" IsHitTestVisible="False">
+      <TextBlock Text="拷卡工作台" Foreground="#F4F8FF" FontSize="23" FontWeight="SemiBold"/>
+      <Border CornerRadius="8" Background="#1400ECD0" Margin="13,4,0,0" Padding="10,3" VerticalAlignment="Center"><TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Text="V01.1"/></Border>
+    </StackPanel>
+    <Image x:Name="Portrait" Canvas.Left="501" Canvas.Top="15" Width="57" Height="57" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"/>
+    <StackPanel Canvas.Left="570" Canvas.Top="25" Orientation="Horizontal" IsHitTestVisible="False">
+      <TextBlock FontSize="24" FontWeight="Bold" Text="Sora" Foreground="#F5FAFF"/><TextBlock FontSize="24" FontWeight="Bold" Text="Copy" Foreground="{DynamicResource Accent}"/>
+    </StackPanel>
+    <Border Canvas.Left="698" Canvas.Top="32" Width="1" Height="23" Background="#30FFFFFF"/>
+    <Button Canvas.Left="718" Canvas.Top="26" x:Name="Settings" Width="98" Height="35" Padding="0" ToolTip="配色、透明度和缩略图">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE771;" FontSize="16" Margin="0,0,8,0"/><TextBlock Text="偏好设置" FontSize="13"/></StackPanel>
+    </Button>
+    <Border Canvas.Left="840" Canvas.Top="33" Height="20" Width="1" Background="#2AFFFFFF"/>
+    <Button Canvas.Left="852" Canvas.Top="25" Style="{StaticResource Plain}" x:Name="Min" Width="38" Height="36" ToolTip="最小化"><Path Data="M0,0 H13" Stroke="#DAE3EF" StrokeThickness="1.35"/></Button>
+    <Button Canvas.Left="896" Canvas.Top="25" Style="{StaticResource Plain}" x:Name="Close" Width="38" Height="36" ToolTip="关闭"><Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="#DAE3EF" StrokeThickness="1.35"/></Button>
+
+    <Border Style="{StaticResource Panel}" Canvas.Left="32" Canvas.Top="88" Width="555" Height="291">
+     <Canvas>
+      <TextBlock Canvas.Left="23" Canvas.Top="12" Style="{StaticResource At}" Text="拷贝路径"/>
+      <TextBlock Canvas.Right="24" Canvas.Top="16" Style="{StaticResource Sub}" Text="可直接拖入文件夹"/>
+      <StackPanel Canvas.Left="24" Canvas.Top="46" Orientation="Horizontal">
+       <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F1;" Foreground="{DynamicResource Accent}" Margin="0,0,8,0"/>
+       <TextBlock Text="输入文件夹" FontSize="14" FontWeight="SemiBold"/>
+      </StackPanel>
+      <Border Canvas.Left="23" Canvas.Top="72" Width="507" Height="45" Style="{StaticResource Input}" x:Name="InputBox" AllowDrop="True">
+       <Grid Margin="15,0,7,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="89"/></Grid.ColumnDefinitions>
+        <TextBlock Text="选择卡根目录或素材目录" x:Name="SourceHint" IsHitTestVisible="False" VerticalAlignment="Center" FontSize="14" Foreground="#94A2B7"/>
+        <TextBox x:Name="SourcePath" Margin="0,0,9,0" AllowDrop="True" AutomationProperties.Name="输入文件夹"/>
+        <TextBlock x:Name="SourceShort" VerticalAlignment="Center" Margin="0,0,9,0" FontSize="15" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+        <Button Grid.Column="1" x:Name="ChooseIn" Height="32" Padding="0"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" Margin="0,0,7,0" FontSize="15"/><TextBlock Text="选择"/></StackPanel></Button>
+       </Grid>
+      </Border>
+      <StackPanel Canvas.Left="24" Canvas.Top="127" Orientation="Horizontal">
+       <Path Data="M1,11 L3.5,3 H13.5 L16,11 V15 H1 Z M1,11 H16 M12.4,13 H13.7" Stroke="{DynamicResource Accent}" StrokeThickness="1.25" StrokeLineJoin="Round" Margin="0,1,8,0" VerticalAlignment="Center"/>
+       <TextBlock Text="输出文件夹" FontSize="14" FontWeight="SemiBold"/>
+      </StackPanel>
+      <TextBlock Canvas.Right="24" Canvas.Top="129" Style="{StaticResource Sub}" Text="" x:Name="Disk"/>
+      <Border Canvas.Left="23" Canvas.Top="153" Width="507" Height="45" Style="{StaticResource Input}" x:Name="OutputBox" AllowDrop="True">
+       <Grid Margin="15,0,7,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="89"/></Grid.ColumnDefinitions>
+        <TextBlock Text="选择或输入归档位置" x:Name="DestHint" IsHitTestVisible="False" VerticalAlignment="Center" FontSize="14" Foreground="#94A2B7"/>
+        <TextBox x:Name="DestPath" Margin="0,0,9,0" AllowDrop="True" AutomationProperties.Name="输出文件夹"/>
+        <TextBlock x:Name="DestShort" VerticalAlignment="Center" Margin="0,0,9,0" FontSize="15" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+        <Button Grid.Column="1" x:Name="ChooseOut" Height="32" Padding="0"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" Margin="0,0,7,0" FontSize="15"/><TextBlock Text="选择"/></StackPanel></Button>
+       </Grid>
+      </Border>
+
+      <Border x:Name="CameraPlate" Canvas.Left="23" Canvas.Top="211" Width="507" Height="61" CornerRadius="13" BorderBrush="{DynamicResource Accent}" BorderThickness="1.2" Background="#156BEBCC">
+       <Grid Margin="10,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="226"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <CheckBox x:Name="ByCamera" Margin="2,0,8,0" IsChecked="False" AutomationProperties.Name="按相机编号归档" ToolTip="开启后增加一层目录，取最早拍摄日、机型简称和机身序列号后三位。每种文件最多抽取 20 个样本。">
+         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Glyph}" Text="&#xE722;" FontSize="20" Foreground="{DynamicResource Accent}" Margin="0,1,8,0"/>
+          <TextBlock FontSize="16" FontWeight="Bold" Text="按相机编号归档"/>
+         </StackPanel>
+        </CheckBox>
+        <Border Grid.Column="1" Width="1" Height="27" HorizontalAlignment="Left" Background="#31FFFFFF"/>
+        <Button x:Name="CameraEdit" Grid.Column="1" Style="{StaticResource Plain}" Margin="6,5,0,5" Padding="2,0" AutomationProperties.Name="编辑相机归档目录">
+         <Grid Width="235">
+          <TextBlock x:Name="CameraPath" Text="日期 - 机型 - 尾号" FontSize="14" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" Margin="8,0,28,0" VerticalAlignment="Center"/>
+          <TextBlock Style="{StaticResource Glyph}" x:Name="CameraPen" Text="&#xE70F;" FontSize="15" HorizontalAlignment="Right" Margin="0,0,4,0" Foreground="{DynamicResource Accent}"/>
+         </Grid>
+        </Button>
+       </Grid>
+      </Border>
+     </Canvas>
+    </Border>
+    <Border Style="{StaticResource Panel}" Canvas.Left="603" Canvas.Top="88" Width="325" Height="291">
+     <Canvas>
+      <TextBlock Canvas.Left="23" Canvas.Top="19" Style="{StaticResource At}" Text="归档选项"/>
+      <CheckBox x:Name="MX" Canvas.Left="23" Canvas.Top="52" Width="277" Height="40" IsChecked="True" ToolTip="归档索尼 MXF、XML 和相机预览图，自动关联缩略图。">
+       <Grid Width="223"><TextBlock Text="索尼 X-OCN / MXF" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock HorizontalAlignment="Right" Text="MXF" Style="{StaticResource Sub}" FontSize="12" VerticalAlignment="Center"/></Grid>
+      </CheckBox>
+      <Border Canvas.Left="23" Canvas.Top="95" Height="1" Width="277" Background="#16FFFFFF"/>
+      <CheckBox x:Name="MP" Canvas.Left="23" Canvas.Top="98" Width="277" Height="40" IsChecked="True" ToolTip="收集 M4ROOT 下 CLIP 中的 MP4、MOV 和 XML。">
+       <Grid Width="223"><TextBlock Text="索尼 M4ROOT" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock HorizontalAlignment="Right" Text="片段" Style="{StaticResource Sub}" FontSize="12" VerticalAlignment="Center"/></Grid>
+      </CheckBox>
+      <Border Canvas.Left="23" Canvas.Top="141" Height="1" Width="277" Background="#16FFFFFF"/>
+      <CheckBox x:Name="Photos" Canvas.Left="23" Canvas.Top="144" Width="277" Height="40" IsChecked="True" ToolTip="将三家相机的 RAW 和 JPG 照片分开归档。">
+       <Grid Width="223"><TextBlock Text="照片 RAW + JPG" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock HorizontalAlignment="Right" Text="Picture" Style="{StaticResource Sub}" FontSize="12" VerticalAlignment="Center"/></Grid>
+      </CheckBox>
+      <Border Canvas.Left="23" Canvas.Top="187" Height="1" Width="277" Background="#16FFFFFF"/>
+      <CheckBox x:Name="Video" Canvas.Left="23" Canvas.Top="190" Width="277" Height="40" IsChecked="True" ToolTip="按 RAW 和非 RAW 分开放置，包含 MOV 编码检测。">
+       <Grid Width="223"><TextBlock Text="佳能 / 尼康视频" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock HorizontalAlignment="Right" Text="video" Style="{StaticResource Sub}" FontSize="12" VerticalAlignment="Center"/></Grid>
+      </CheckBox>
+      <Border Canvas.Left="23" Canvas.Top="233" Height="1" Width="277" Background="#16FFFFFF"/>
+      <CheckBox x:Name="Verify" Canvas.Left="23" Canvas.Top="236" Width="277" Height="40" IsChecked="True" ToolTip="写入后重新读回目标，逐文件比对 SHA-256。">
+       <Grid Width="223"><TextBlock Text="回读校验" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock HorizontalAlignment="Right" Text="SHA-256" Style="{StaticResource Sub}" FontSize="12" VerticalAlignment="Center"/></Grid>
+      </CheckBox>
+     </Canvas>
+    </Border>
+
+    <Border Canvas.Left="32" Canvas.Top="395" Width="896" Height="185" Style="{StaticResource Panel}">
+     <Canvas>
+      <StackPanel Canvas.Left="25" Canvas.Top="20" Orientation="Horizontal">
+       <Ellipse Width="8" Height="8" x:Name="Signal" Fill="{DynamicResource Accent}" Margin="0,2,10,0"/>
+       <TextBlock x:Name="Phase" Text="等待选择路径" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <TextBlock Text="" x:Name="FileName" MaxWidth="490" TextTrimming="CharacterEllipsis" Margin="15,4,0,0" Style="{StaticResource Sub}"/>
+      </StackPanel>
+      <StackPanel Canvas.Right="24" Canvas.Top="8" Orientation="Horizontal">
+       <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="SemiBold" FontSize="34" x:Name="Percent" Text="0"/>
+       <TextBlock FontSize="19" FontWeight="SemiBold" Text="%" Margin="2,13,0,0" Foreground="{DynamicResource Accent}"/>
+      </StackPanel>
+      <Grid Canvas.Left="24" Canvas.Top="61" Width="846" Height="12">
+       <Border Background="#55101625" CornerRadius="6"/>
+       <Border Background="{StaticResource Spectra}" CornerRadius="6" Opacity=".17"/>
+       <Grid x:Name="Spectrum" SnapsToDevicePixels="False" Width="0" HorizontalAlignment="Left" ClipToBounds="True">
+        <Border Background="{StaticResource Spectra}" CornerRadius="6"/>
+        <Border CornerRadius="6" x:Name="Glow">
+         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0" SpreadMethod="Repeat">
+          <LinearGradientBrush.RelativeTransform><TranslateTransform x:Name="Shimmer" X="0"/></LinearGradientBrush.RelativeTransform>
+          <GradientStop Color="#00FFFFFF"/><GradientStop Offset=".34" Color="#00FFFFFF"/><GradientStop Offset=".5" Color="#B6FFFFFF"/><GradientStop Offset=".66" Color="#00FFFFFF"/><GradientStop Offset="1" Color="#00FFFFFF"/>
+         </LinearGradientBrush></Border.Background>
+        </Border>
+       </Grid>
+      </Grid>
+      <Canvas x:Name="Embers" Width="846" Height="60" Canvas.Left="24" Canvas.Top="37" IsHitTestVisible="False"/>
+      <Grid Canvas.Left="25" Canvas.Top="97" Width="844" Height="68">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="244"/><ColumnDefinition Width="196"/><ColumnDefinition Width="215"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <StackPanel><TextBlock Text="已拷贝 / 总大小" Style="{StaticResource Sub}"/><TextBlock x:Name="Volume" Text="0 B  /  —" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0"/></StackPanel>
+       <StackPanel Grid.Column="1"><TextBlock Text="已完成 / 文件数" Style="{StaticResource Sub}"/><TextBlock x:Name="Count" Text="0  /  —" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0"/></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock x:Name="SpeedTitle" Text="当前速度" Style="{StaticResource Sub}"/><TextBlock x:Name="Speed" Text="—  MB/s" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0"/></StackPanel>
+       <StackPanel Grid.Column="3"><TextBlock x:Name="TimeTitle" Text="预计剩余" Style="{StaticResource Sub}"/><TextBlock x:Name="ETA" Text="—" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0"/></StackPanel>
+      </Grid>
+     </Canvas>
+    </Border>
+    <StackPanel Canvas.Left="36" Canvas.Top="600" Width="506">
+      <TextBlock x:Name="Summary" Text="索尼、佳能、尼康  ·  选择路径后自动扫描。" FontSize="14" Foreground="#E1E9F3" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="Note" Text="同名文件先比对，内容不同自动编号保留。" Style="{StaticResource Sub}" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <Button x:Name="Details" Canvas.Left="552" Canvas.Top="602" Width="112" Height="46" Style="{StaticResource Plain}" Padding="0" Content="查看清单"/>
+    <Button x:Name="Secondary" Canvas.Left="672" Canvas.Top="602" Width="96" Height="46" Content="重新扫描" Padding="0" FontSize="14"/>
+    <Button x:Name="Go" Canvas.Left="781" Canvas.Top="602" Background="{DynamicResource Accent}" Foreground="#0B1720" BorderThickness="0" Width="147" Height="46" Padding="0">
+      <StackPanel Orientation="Horizontal"><TextBlock x:Name="GoIcon" Text="&#xE768;" Style="{StaticResource Glyph}" Margin="0,1,9,0" FontSize="16"/><TextBlock x:Name="GoText" Text="开始拷卡" FontWeight="SemiBold" FontSize="16"/></StackPanel>
+    </Button>
+    <Path Canvas.Left="909" Canvas.Top="658" Data="M0 9 L9 0 M6 9 L9 6" Stroke="#7BA6B4C5" StrokeThickness="1.3" IsHitTestVisible="False"/>
+   </Canvas>
+
+   <Grid x:Name="Overlay" Visibility="Collapsed">
+    <Border x:Name="Shade" Background="#B0060A12" CornerRadius="16"/>
+    <Border Background="#FA1A2130" Width="500" Height="474" VerticalAlignment="Center" HorizontalAlignment="Center" BorderThickness="1" BorderBrush="#36FFFFFF" CornerRadius="22" x:Name="Prefs">
+     <Canvas>
+      <TextBlock Canvas.Left="30" Canvas.Top="24" Text="偏好设置" FontSize="21" FontWeight="SemiBold"/>
+      <Button Style="{StaticResource Plain}" x:Name="Dismiss" Canvas.Right="23" Canvas.Top="22" Content="完成" Foreground="{DynamicResource Accent}"/>
+      <TextBlock Canvas.Left="31" Canvas.Top="84" Text="主题色" FontSize="15"/>
+      <StackPanel x:Name="Swatches" Orientation="Horizontal" Canvas.Top="76" Canvas.Left="157"/>
+      <TextBlock Canvas.Left="31" Canvas.Top="141" Text="背景透明度" FontSize="15"/>
+      <Slider Canvas.Left="160" Canvas.Top="143" x:Name="OpacityControl" Width="232" Minimum="0" Maximum="65" Value="15" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True" Foreground="{DynamicResource Accent}"/>
+      <TextBlock x:Name="OpacityLabel" Canvas.Right="33" Canvas.Top="142" FontSize="14"/>
+      <TextBlock Canvas.Left="31" Canvas.Top="191" Text="界面缩放" FontSize="15"/>
+      <Slider Canvas.Left="160" Canvas.Top="193" x:Name="Zoom" Width="232" Minimum="70" Maximum="160" Value="100" IsSnapToTickEnabled="True" TickFrequency="5" IsMoveToPointEnabled="True" Foreground="{DynamicResource Accent}"/>
+      <TextBlock x:Name="ZoomLabel" Canvas.Right="33" Canvas.Top="192" FontSize="14"/>
+      <Border Canvas.Left="30" Canvas.Top="242" Width="436" Height="1" Background="#24FFFFFF"/>
+      <TextBlock Canvas.Left="31" Canvas.Top="263" FontSize="16" FontWeight="SemiBold" Text="资源管理器缩略图"/>
+      <TextBlock Canvas.Left="31" Canvas.Top="298" x:Name="ThumbStatus" FontSize="13" Width="435" TextWrapping="Wrap" LineHeight="22" Foreground="#AFBDD1"/>
+      <Button Canvas.Left="31" Canvas.Top="367" x:Name="Rebuild" Height="40" Width="207" Padding="0" Content="重新关联 MXF 预览"/>
+      <Button Canvas.Left="249" Canvas.Top="367" x:Name="Undo" Height="40" Width="218" Padding="0" Content="还原原有缩略图设置"/>
+      <TextBlock Canvas.Left="31" Canvas.Top="429" Style="{StaticResource Sub}" Text="SoraCopy  V01.1     ·     Windows 11  /  x64"/>
+     </Canvas>
+    </Border>
+    <Border Background="#FC1A2130" Width="830" Height="538" VerticalAlignment="Center" HorizontalAlignment="Center" BorderThickness="1" BorderBrush="#36FFFFFF" CornerRadius="22" x:Name="Review" Visibility="Collapsed">
+     <Grid Margin="28,22">
+      <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="38"/><RowDefinition/><RowDefinition Height="52"/></Grid.RowDefinitions>
+      <TextBlock Text="文件清单" FontSize="21" FontWeight="SemiBold"/>
+      <Button Style="{StaticResource Plain}" x:Name="DoneReview" HorizontalAlignment="Right" VerticalAlignment="Top" Content="关闭" Foreground="{DynamicResource Accent}"/>
+      <TextBlock Grid.Row="1" x:Name="ReviewInfo" Foreground="#BBCCE4" FontSize="13" TextTrimming="CharacterEllipsis"/>
+      <Border Grid.Row="2" Background="#4C060B13" CornerRadius="10" Padding="9">
+       <ListBox x:Name="Entries" Background="Transparent" BorderThickness="0" Foreground="#E2EAF6" FontSize="13" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" />
+      </Border>
+      <TextBlock Grid.Row="3" x:Name="ReviewNote" Width="596" HorizontalAlignment="Left" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#B8C8DF" FontSize="13"/>
+      <Button x:Name="OpenLog" Grid.Row="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="38" Content="定位校验记录"/>
+     </Grid>
+    </Border>
+
+    <Border x:Name="CameraDialog" Visibility="Collapsed" Background="#FF182130" Width="680" Height="476" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="21" BorderThickness="1" BorderBrush="#45FFFFFF">
+     <Canvas>
+      <TextBlock Canvas.Left="32" Canvas.Top="26" FontSize="22" FontWeight="SemiBold" Text="按相机编号归档"/>
+      <Button x:Name="CameraBack" Style="{StaticResource Plain}" Canvas.Top="23" Canvas.Right="23" Content="返回"/>
+      <TextBlock x:Name="WhyCamera" Canvas.Left="33" Canvas.Top="72" Width="615" FontSize="14" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" LineHeight="21"/>
+      <TextBlock x:Name="SampleInfo" Canvas.Left="33" Canvas.Top="122" Width="610" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="#B4C4D6"/>
+      <TextBlock x:Name="SampleCount" Canvas.Left="33" Canvas.Top="148" Width="610" FontSize="14" TextTrimming="CharacterEllipsis" Foreground="#F1F4FC"/>
+      <TextBlock Canvas.Left="33" Canvas.Top="199" Text="拍摄日期   YYMMDD" FontSize="14" FontWeight="SemiBold"/>
+      <TextBlock Canvas.Left="222" Canvas.Top="199" Text="相机型号或简称" FontSize="14" FontWeight="SemiBold"/>
+      <TextBlock Canvas.Left="478" Canvas.Top="199" Text="机身序列号后三位" FontSize="14" FontWeight="SemiBold"/>
+      <Border Style="{StaticResource Input}" Canvas.Left="32" Canvas.Top="227" Width="172" Height="49" Padding="13,0"><TextBox x:Name="CameraDate" MaxLength="6" AutomationProperties.Name="拍摄日期 YYMMDD"/></Border>
+      <Border Style="{StaticResource Input}" Canvas.Left="221" Canvas.Top="227" Width="239" Height="49" Padding="13,0"><TextBox x:Name="CameraModel" MaxLength="64" AutomationProperties.Name="相机型号或简称"/></Border>
+      <Border Style="{StaticResource Input}" Canvas.Left="477" Canvas.Top="227" Width="169" Height="49" Padding="13,0"><TextBox x:Name="CameraTail" MaxLength="3" AutomationProperties.Name="机身序列号后三位"/></Border>
+      <TextBlock Canvas.Left="33" Canvas.Top="293" FontSize="13" Foreground="#AABBCD" Text="例如 261217、FX5、007。按相机记录的当地日期归档，跨天不拆分。"/>
+      <Border Canvas.Left="32" Canvas.Top="328" Width="614" Height="54" CornerRadius="12" Background="#50091220" Padding="14,0">
+       <TextBlock x:Name="CameraPreview" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"/>
+      </Border>
+      <TextBlock Canvas.Left="33" Canvas.Top="417" FontSize="13" Foreground="#AABBCD" Text="仅应用于本次扫描，不会修改素材或元数据。"/>
+      <Button x:Name="CameraApply" Canvas.Right="32" Canvas.Top="402" Width="150" Height="46" Background="{DynamicResource Accent}" Foreground="#101823" FontWeight="SemiBold" Content="确认目录"/>
+     </Canvas>
+    </Border>
+   </Grid>
+   <Border BorderThickness="1" BorderBrush="#29FFFFFF" CornerRadius="17" IsHitTestVisible="False"/>
+  </Grid>
+ </Viewbox>
+</Window>

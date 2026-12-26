@@ -1,0 +1,4 @@
+LIBRARY FX5Thumb
+EXPORTS
+ DllGetClassObject
+ DllCanUnloadNow
