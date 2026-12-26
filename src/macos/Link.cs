@@ -7,7 +7,7 @@ using System.Threading;
 using System.Xml;
 internal static partial class Thumb {
 #if SORA_MAC
-    public const string Target="MXF / Thmbnl";
+    public const string Target="Finder / Thmbnl";
 #else
     public const string Target="Windows 资源管理器";
 #endif
@@ -38,8 +38,8 @@ internal static partial class Thumb {
     static Entry FindPreview(Entry m,Dictionary<string,Entry> files,string id) {
         string dir=Path.GetDirectoryName(m.Src);
         Entry found,meta;
-        if(files.TryGetValue(Path.Combine(dir,m.Stem+"M01.xml"),out meta)||
-           files.TryGetValue(Path.Combine(dir,"XML",m.Stem+"M01.xml"),out meta)){
+        if(files.TryGetValue(Path.Combine(dir,"XML",m.Stem+"M01.xml"),out meta)||
+           files.TryGetValue(Path.Combine(dir,m.Stem+"M01.xml"),out meta)){
             if(!Plan.Eq(ReadId(meta.Dest),id))throw new IOException("XML 中的素材编号不匹配");
         }
         for(DirectoryInfo d=new DirectoryInfo(dir);d!=null;d=d.Parent) {
@@ -93,23 +93,35 @@ internal static partial class Thumb {
         return matched.Count;
     }
     internal static int Relink(string path,List<string> notes,CancellationToken ct){
-        string dir=Plan.Clean(path);
-        if(Directory.Exists(Path.Combine(dir,"MXF")))dir=Path.Combine(dir,"MXF");
-        Plan.CheckDir(dir);
+        string root=Plan.Clean(path);
+        Plan.CheckDir(root);
         var all=new List<Entry>();
-        foreach(string sub in new[]{"","XML","Thmbnl"}){
-            string d=Path.Combine(dir,sub);
-            if(!Directory.Exists(d))continue;
-            Plan.CheckDir(d);
-            foreach(string f in Directory.EnumerateFiles(d)){
+        // Support the current card root, video, video/RAW, and the legacy MXF folder.
+        foreach(string rel in new[]{"","RAW","video",Path.Combine("video","RAW"),"MXF"}){
+            string dir=Path.Combine(root,rel);
+            if(!Directory.Exists(dir))continue;
+            Plan.CheckDir(dir);
+            var clips=new List<Entry>();
+            foreach(string f in Directory.EnumerateFiles(dir)){
                 ct.ThrowIfCancellationRequested();
-                if((File.GetAttributes(f)&FileAttributes.ReparsePoint)!=0)continue;
-                var ext=Path.GetExtension(f).ToLowerInvariant();
-                if(ext!=".mxf"&&ext!=".jpg"&&ext!=".xml")continue;
-                all.Add(new Entry(f,ext==".mxf"?Kind.Mxf:ext==".jpg"?Kind.Thumb:Kind.Meta){Dest=f});
+                if(!Plan.Eq(Path.GetExtension(f),".mxf")||(File.GetAttributes(f)&FileAttributes.ReparsePoint)!=0)continue;
+                clips.Add(new Entry(f,Kind.Mxf){Dest=f});
+            }
+            if(clips.Count==0)continue;
+            all.AddRange(clips);
+            foreach(string sub in new[]{"","XML","Thmbnl"}){
+                string folder=Path.Combine(dir,sub);
+                if(!Directory.Exists(folder))continue;
+                Plan.CheckDir(folder);
+                foreach(string f in Directory.EnumerateFiles(folder)){
+                    ct.ThrowIfCancellationRequested();
+                    if((File.GetAttributes(f)&FileAttributes.ReparsePoint)!=0)continue;
+                    if(!Plan.Eq(Path.GetExtension(f),sub=="Thmbnl"?".jpg":".xml"))continue;
+                    all.Add(new Entry(f,sub=="Thmbnl"?Kind.Thumb:Kind.Meta){Dest=f});
+                }
             }
         }
-        if(!all.Any(x=>x.Type==Kind.Mxf))throw new IOException("请选择已归档的 MXF 文件夹。");
+        if(all.Count==0)throw new IOException("请选择归档目录、video、video/RAW 或旧版 MXF 文件夹。");
         return Link(all,notes,ct);
     }
 }

@@ -1,4 +1,4 @@
-SoraCopy V01.1 for Windows 11 x64
+SoraCopy V01.2.1 for Windows 11 x64
 
 源码目录中使用 PowerShell 7 和 .NET SDK 8 的 Roslyn 编译器，运行 .\build.ps1 生成 SoraCopy.exe。最终程序为 64 位 .NET Framework 4.8 WPF。ICO、头像和 FX5Thumb.dll 已包含在项目中，直接编译即可。
 .\build.ps1 -Test 生成 Check.exe。运行 python TestCamera.py 可以用 Pillow 创建合成的 JPG、XML 等测试文件，核对机型转换、抽样数量、日期、冲突优先级、校验与自动重用。测试数据保存在 CameraFixtures-* 目录中。

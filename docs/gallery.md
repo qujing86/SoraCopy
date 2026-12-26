@@ -1,19 +1,33 @@
-# SoraCopy 功能图解
+# SoraCopy V01.2.1 功能图解
 
-V01.1 新增按相机编号归档，可在拷贝前核对自动生成的文件夹名。
+## 01　视频保存位置
 
-<img src="images/camera-archive.jpg" width="570" alt="相机型号和机身尾号自动归档">
+单类视频平铺，两类视频分层。配套 XML 和相机预览跟随原片。
 
-## 照片、视频、预览与校验
+![单类与混合视频的目录对照](images/v121/layout.png)
 
-[Windows 怎样显示 FX5 原片缩略图？查看原理、系统改动和还原步骤](windows-mxf-thumbnails.md)
+## 02　先扫描，再核对
 
-以下六张为 V01.0 的功能演示图，界面和版本标识以当前发布包为准。图中速度和缩略图画面仅作演示。
+![Windows 工作台，已开启按相机编号归档](images/v121/scan.png)
 
-| 拷卡工作台 | 照片分类 |
-| --- | --- |
-| ![拷卡工作台](gallery/01.jpg) | ![照片分类](gallery/02.jpg) |
-| 视频归档 | FX5 缩略图 |
-| ![视频归档](gallery/03.jpg) | ![FX5 缩略图](gallery/04.jpg) |
-| 回读校验 | 使用步骤 |
-| ![回读校验](gallery/05.jpg) | ![使用步骤](gallery/06.jpg) |
+## 03　核对机型和序列号尾号
+
+![相机目录编辑面板](images/v121/editor.png)
+
+## 04　FX5 的 MXF 缩略图
+
+![显示效果示意](images/mxf-comparison.jpg)
+
+[Windows 缩略图原理、系统改动和还原方法](windows-mxf-thumbnails.md)
+
+## 05　拷贝与校验进度
+
+![RGB 跑马灯、渐变背景和彩虹进度条，数值仅作演示](images/v121/copy.webp)
+
+[查看静态截图](images/v121/copy.png)
+
+## 06　外观与预览管理
+
+![Windows 偏好设置](images/v121/settings.png)
+
+[完整指南](guide.md) · [下载 V01.2.1](https://github.com/qujing86/SoraCopy/releases/tag/v1.2.1)

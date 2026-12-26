@@ -17,11 +17,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Globalization;
 
-[assembly:AssemblyTitle("SoraCopy V01.1 • 拷卡工作台")]
+[assembly:AssemblyTitle("SoraCopy V01.2.1 • 拷卡工作台")]
 [assembly:AssemblyProduct("SoraCopy")]
-[assembly:AssemblyInformationalVersion("V01.1")]
+[assembly:AssemblyInformationalVersion("V01.2.1")]
 [assembly:AssemblyDescription("Sony / Canon / Nikon 影像归档与校验")]
-[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.1.0")]
 
 partial class Sora {
     readonly Window w;
@@ -42,11 +42,23 @@ partial class Sora {
     string lastStage="";
     readonly DispatcherTimer delay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(370)};
     readonly Fuse fuse=new Fuse();
+    readonly CopyLight light=new CopyLight();
+    Brush idlePlate;
+    void Lights(bool on){
+        var plate=Find<Border>("BasePlate");
+        if(on){
+            light.Tick(0);
+            plate.Background=light.Back;
+        }else plate.Background=idlePlate;
+        Find<Border>("IdleTint").Visibility=Find<Border>("IdleShade").Visibility=on?Visibility.Collapsed:Visibility.Visible;
+        light.SetActive(on);
+    }
     bool animating;
     double visual,frameTime,finishAt=-1;
     void Animate(bool on){
         if(animating==on)return;
         animating=on;
+        Lights(on);
         if(on){frameTime=0;visual=0;finishAt=-1;CompositionTarget.Rendering+=Paint;}
         else{CompositionTarget.Rendering-=Paint;fuse.Set(0,0,0);}
     }
@@ -193,6 +205,8 @@ partial class Sora {
         };
         delay.Tick+=async(s,e)=>await Scan();
         Find<Canvas>("Embers").Children.Add(fuse);
+        idlePlate=Find<Border>("BasePlate").Background;
+        Find<Grid>("Stage").Children.Add(light);
         if(args.Length>0&&Directory.Exists(args[0]))source.Text=args[0];
         if(args.Length>1&&Path.IsPathRooted(args[1]))output.Text=args[1];
         init=false;Change();
@@ -240,14 +254,14 @@ partial class Sora {
         CameraDialog.Visibility=Visibility.Collapsed;
         bool installed=Thumb.IsInstalled();
         B("Undo").IsEnabled=installed&&!running;B("Rebuild").IsEnabled=!running;
-        Text("ThumbStatus").Text=(installed?"MXF 扩展已启用。":"有匹配预览时，拷贝完成后会启用扩展。")+"预览保存在当前账户。可选择归档后的 MXF 文件夹重新关联。";
+        Text("ThumbStatus").Text=(installed?"MXF 扩展已启用。":"有匹配预览时，拷贝完成后会启用扩展。")+"预览保存在当前账户。选择 video 或旧版 MXF 目录可重新关联。";
         overlay.Visibility=Visibility.Visible;
         Find<Border>("Prefs").Visibility=Visibility.Visible;Find<Border>("Review").Visibility=Visibility.Collapsed;
         B("Dismiss").Focus();
     }
     async Task Rebuild(){
         try{
-            var dir=Folder.Pick(w,"选择扁平归档后的 MXF 文件夹",output.Text);
+            var dir=Folder.Pick(w,"选择归档目录、video、video/RAW 或旧版 MXF 文件夹",output.Text);
             if(dir==null)return;
             finishing=true;Find<Border>("Prefs").IsEnabled=false;
             var notes=new List<string>();
@@ -291,7 +305,7 @@ partial class Sora {
         Bar(0);
         Text("Phase").Text="等待选择路径";Text("FileName").Text="";
         Text("Volume").Text="0 B  /  —";Text("Count").Text="0  /  —";Text("ETA").Text="—";Text("Speed").Text="—  MB/s";
-        Text("Summary").Text="索尼、佳能、尼康  ·  选择路径后自动扫描。";
+        Text("Summary").Text="选择路径后自动扫描，视频仅在 RAW 与非 RAW 混合时分层。";
         Text("Note").Text="同名文件先比对，内容不同自动编号保留。";
         Text("SpeedTitle").Text="当前速度";Text("TimeTitle").Text="预计剩余";
     }
@@ -410,6 +424,7 @@ partial class Sora {
         if(run==null)return;
         Meter m=run.UI;
         double t=time.Elapsed.TotalSeconds;
+        if(animating&&w.WindowState!=WindowState.Minimized)light.Tick(t);
         var border=Find<Border>("Glow");
         var brush=(LinearGradientBrush)border.Background;
         if(brush.IsFrozen){brush=brush.Clone();border.Background=brush;}
@@ -473,7 +488,7 @@ partial class Sora {
             if(!captured&&width>220&&width<795){Picture("running");captured=true;}
         };
         watcher.Start();await Start();watcher.Stop();
-        if(!ended||Text("Percent").Text!="100"||!B("Go").IsEnabled)throw new Exception("Copy UI");
+        if(!ended||Text("Percent").Text!="100"||!B("Go").IsEnabled||light.Visibility==Visibility.Visible||Find<Border>("BasePlate").Background!=idlePlate)throw new Exception("Copy UI");
         Picture("completed");
         Console.WriteLine(Text("Phase").Text+" "+Text("Summary").Text+" "+Text("Note").Text+" Animation "+captured);
         Console.WriteLine("Log "+run.Report);
@@ -508,9 +523,29 @@ partial class Sora {
         run.UI.Copied=10560000000;run.UI.Checked=10400000000;run.UI.Traffic=7430000;
         time.Start();ShowProgress();time.Stop();
         Text("Speed").Text="485 MB/s";Text("ETA").Text="00:28";
-        Text("Count").Text="12  /  49";Text("Summary").Text="16 MXF   ·   0 片段   ·   0 照片   ·   0 视频";
+        Text("Count").Text="12  /  49";Text("Summary").Text="0 照片   ·   16 RAW 视频   ·   0 非 RAW   ·   video 平铺";
         fuse.Set(Find<Grid>("Spectrum").Width,2.32,1);
-        Picture("preview");fuse.Set(0,0,0);running=false;Preferences();Picture("settings");
+        Lights(true);
+        var shine=Find<Border>("Glow");
+        var move=(TranslateTransform)((LinearGradientBrush)shine.Background).RelativeTransform;
+        bool demo=Environment.GetEnvironmentVariable("SORA_FRAMES")=="1";
+        for(int i=0;i<=(demo?225:3);i++){
+            double sec=demo?i*.04:i*3;
+            light.Tick(sec);
+            move.X=sec*5/9%1;shine.Opacity=.47+.36*Math.Sin(sec*2*Math.PI*7/9);
+            double pct=demo?8+sec*9:65.3;
+            Bar(pct);
+            fuse.Set(pct*8.46,sec,1);
+            if(demo){
+                Text("Volume").Text=(16*pct/100).ToString("0.0")+" GB  /  16.0 GB";
+                Text("Count").Text=(int)(49*pct/100)+"  /  49";
+                Text("FileName").Text="A001C"+(1+(int)(16*pct/100)).ToString("000")+".mxf";
+                Text("Speed").Text="1.44 GB/s";
+                Text("ETA").Text=Duration((100-pct)/9);
+                Picture("frame"+i.ToString("000"));
+            }else Picture("preview"+i);
+        }
+        Lights(false);fuse.Set(0,0,0);running=false;Preferences();Picture("settings");
         Hide();running=false;ended=true;Buttons();Review();Picture("review");
     }
 #endif

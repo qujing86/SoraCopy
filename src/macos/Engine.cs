@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 using System.Security.Cryptography;
 
-enum Kind { Mxf, Movie, Thumb, Meta, MovieMeta, RawPhoto, Jpeg, RawVideo, Video, RawSide, VideoSide, RawPreview, VideoPreview }
+enum Kind { Mxf, Movie, Thumb, Meta, MovieMeta, RawPhoto, Jpeg, RawVideo, Video, RawSide, VideoSide, RawPreview, VideoPreview, RawSubtitle, Subtitle }
 sealed class Entry {
     public string Src, Sub, Dest, Hash;
     public Kind Type;
@@ -41,7 +41,7 @@ sealed partial class Plan {
     public int PhotoCount=>RawPhotos+Jpegs;
     public int VideoCount=>RawVideos+Videos;
     public int MediaCount=>MX+Movies+PhotoCount+VideoCount;
-    public string Summary=>MX+" MXF   ·   "+Movies+" 片段   ·   "+PhotoCount+" 照片   ·   "+VideoCount+" 视频";
+    public string Summary=>PhotoCount+" 照片   ·   "+(RawVideos+MX)+" RAW 视频   ·   "+(Videos+Movies)+" 非 RAW"+LayoutLabel;
     public static readonly StringComparer CI=StringComparer.OrdinalIgnoreCase;
     public static bool Eq(string a,string b)=>CI.Equals(a,b);
     public static string Clean(string path) {
@@ -292,10 +292,6 @@ sealed class Transfer {
             log.AutoFlush=true;
             log.WriteLine("状态\t字节\tSHA-256\t来源\t目标");
             try{
-                if(P.MX>0)foreach(string s in new[]{"MXF",Cards.Folder(Kind.Meta),Cards.Folder(Kind.Thumb)}){
-                    string folder=Path.Combine(P.Out,s);Plan.CheckDir(folder);Directory.CreateDirectory(folder);
-                }
-                if(P.Movies>0){string folder=Path.Combine(P.Out,Cards.Folder(Kind.MovieMeta));Plan.CheckDir(folder);Directory.CreateDirectory(folder);}
                 foreach(var family in P.Items.GroupBy(e=>e.Lead??e)){
                     var batch=family.ToArray();
                     await ChooseNumber(batch).ConfigureAwait(false);

@@ -8,7 +8,7 @@ $refs=@('mscorlib','System','System.Core','System.Xml','System.Drawing','System.
 $opts=@('/nologo','/nostdlib+','/noconfig','/langversion:latest','/optimize+','/platform:x64','/codepage:65001','/resource:FX5Thumb.dll,FX5Thumb.dll','Thumb.cs','Engine.cs','Cards.cs','Link.cs','Metadata.cs','Archive.cs')
 if($Test){$opts+=@('/target:exe','/out:Check.exe','Check.cs')}
 else {
-    $opts+=@('/resource:Shell.xaml,Shell.xaml','/resource:Avatar.png,Avatar.png','/resource:SoraCopy.ico,SoraCopy.ico','/win32manifest:SoraCopy.manifest','/win32icon:SoraCopy.ico','Window.cs','Fuse.cs','Folder.cs','CameraUI.cs')
+    $opts+=@('/resource:Shell.xaml,Shell.xaml','/resource:Avatar.png,Avatar.png','/resource:SoraCopy.ico,SoraCopy.ico','/win32manifest:SoraCopy.manifest','/win32icon:SoraCopy.ico','Window.cs','Fuse.cs','Folder.cs','CameraUI.cs','CopyLight.cs')
     if($Render){$opts+=@('/target:exe','/define:PROOF','/out:Render.exe')}
     else{$opts+=@('/target:winexe',('/out:'+(Join-Path $OutDir 'SoraCopy.exe')))}
 }

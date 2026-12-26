@@ -15,7 +15,7 @@ class Check {
         var cts=new CancellationTokenSource();
         var ct=cts.Token;
         bool by=action.StartsWith("cam-");if(by)action=action.Substring(4);
-        var plan=Plan.Scan(src,dest,action!="pictures",action!="pictures",action!="nophoto",action!="pictures",ct,by);
+        var plan=Plan.Scan(src,dest,action!="pictures"&&action!="m4only",action!="pictures"&&action!="mxfonly",action!="nophoto"&&!action.EndsWith("only"),action!="pictures"&&!action.EndsWith("only"),ct,by);
         if(by){
             var c=plan.Choice;
             Console.WriteLine("Sample "+c.ReadLabel+"    "+c.Summary+"    "+c.Evidence+"    "+c.Problem+"    "+c.Label);

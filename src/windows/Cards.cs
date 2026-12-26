@@ -7,26 +7,24 @@ using System.Threading;
 using System.Text.RegularExpressions;
 
 static class Cards {
-    public static string Folder(Kind type){
+    public static string Folder(Kind type,bool split=false){
+        if(type==Kind.RawPhoto)return Path.Combine("Picture","RAW");
+        if(type==Kind.Jpeg)return Path.Combine("Picture","JPG");
+        bool raw=type==Kind.Mxf||type==Kind.Meta||type==Kind.Thumb||
+                 type==Kind.RawVideo||type==Kind.RawSubtitle||type==Kind.RawSide||type==Kind.RawPreview;
+        string folder=split?Path.Combine("video",raw?"RAW":"非RAW"):"video";
         switch(type){
-            case Kind.Mxf: return "MXF";
-            case Kind.Meta: return Path.Combine("MXF","XML");
-            case Kind.Thumb: return Path.Combine("MXF","Thmbnl");
-            case Kind.Movie: return "片段";
-            case Kind.MovieMeta: return Path.Combine("片段","XML");
-            case Kind.RawPhoto:return Path.Combine("Picture","RAW");
-            case Kind.Jpeg:return Path.Combine("Picture","JPG");
-            case Kind.RawVideo:return Path.Combine("video","RAW");
-            case Kind.Video:return Path.Combine("video","非RAW");
-            case Kind.RawSide:return Path.Combine("video","RAW","XML");
-            case Kind.VideoSide:return Path.Combine("video","非RAW","XML");
-            case Kind.RawPreview:return Path.Combine("video","RAW","配套文件");
-            case Kind.VideoPreview:return Path.Combine("video","非RAW","配套文件");
+            case Kind.Thumb:return Path.Combine(folder,"Thmbnl");
+            case Kind.Meta:case Kind.MovieMeta:case Kind.RawSide:case Kind.VideoSide:
+                return Path.Combine(folder,"XML");
+            case Kind.RawPreview:case Kind.VideoPreview:return Path.Combine(folder,"配套文件");
+            case Kind.Mxf:case Kind.Movie:case Kind.RawVideo:case Kind.Video:
+            case Kind.Subtitle:case Kind.RawSubtitle:return folder;
             default:throw new ArgumentOutOfRangeException();
         }
     }
     public static bool InSet(string value,params string[] values)=>values.Contains(value,Plan.CI);
-    public static bool IsRawStill(string ext)=>InSet(ext,".arw",".arq",".sr2",".srf",".cr3",".cr2",".crw",".nef",".nrw",".dng");
+    public static bool IsRawStill(string ext)=>InSet(ext,".arw",".arq",".sr2",".srf",".cr3",".cr2",".crw",".nef",".nrw",".dng",".rw2",".raf",".3fr");
     public static bool IsRawMovie(string ext)=>InSet(ext,".crm",".nev",".r3d",".braw");
     public static bool IsMovieExt(string ext)=>InSet(ext,".mov",".mp4",".mxf",".m4v",".mts",".m2ts",".avi",".mpg");
     public static bool IsJpeg(string ext)=>InSet(ext,".jpg",".jpeg",".jpe");
@@ -92,10 +90,12 @@ static class Cards {
 sealed partial class Plan {
     public readonly HashSet<string> Cameras=new HashSet<string>(CI);
     public string CameraLabel=>string.Join(" / ",Cameras.OrderBy(x=>x,CI));
-    public string Breakdown=>"RAW 照片 "+RawPhotos+"  ·  JPG "+Jpegs+"  ·  RAW 视频 "+RawVideos+"  ·  非 RAW "+Videos+"  ·  索尼 MXF "+MX+"  ·  片段 "+Movies;
+    public bool SplitVideo {get; private set;}
+    public string LayoutLabel=>VideoCount+MX+Movies==0?"":(SplitVideo?"  ·  video 分层":"  ·  video 平铺");
+    public string Breakdown=>"RAW 照片 "+RawPhotos+"  ·  JPG "+Jpegs+"  ·  RAW 视频 "+(RawVideos+MX)+"  ·  非 RAW "+(Videos+Movies)+LayoutLabel;
     static bool Has(string[] parts,params string[] tags)=>parts.Any(x=>Cards.InSet(x,tags));
     internal static bool CanonLayout(string[] parts)=>Has(parts,"CONTENTS","CLIPS001","XF","XFAVC","XF-AVC","CANONMSC","CANON","CANON_DC","CANON_RAW","EOS_DIGITAL")||
-        parts.Any(x=>Regex.IsMatch(x,@"^(?:CLIPS\d{3}|\d{3}(?:CANON|EOS\w*|_CANON|CRM\w*|MEDIA|XF\w*))$",RegexOptions.IgnoreCase));
+        parts.Any(x=>Regex.IsMatch(x,@"^(?:CLIPS\d{3}|\d{3}(?:CANON|EOS\w*|_CANON|CRM\w*|XF\w*))$",RegexOptions.IgnoreCase));
     public static Plan Scan(string input,string output,bool xocn,bool mp,CancellationToken ct)=>Scan(input,output,xocn,mp,true,true,ct);
     public static Plan Scan(string input,string output,bool xocn,bool mp,bool photos,bool videos,CancellationToken ct,bool byCamera=false) {
         var plan=new Plan{Root=CorrectSource(input),Out=Clean(output)};
@@ -131,22 +131,39 @@ sealed partial class Plan {
                 }else if(!name.StartsWith("."))skipped.Add(file);
             }
         }
+        // Decide the layout before applying video checkboxes, so separate passes agree.
+        bool hasRaw=false,hasNormal=false;
+        var djiDirs=new HashSet<string>(files.Where(f=>Regex.IsMatch(Path.GetFileName(f),
+            @"(?i)^DJI_(?:\d{4}|\d{14}_\d{4}(?:_\w+)?)\.(?:MOV|MP4|JPG|DNG)$")).Select(f=>Path.GetDirectoryName(f)),CI);
+        foreach(string side in skipped.Where(f=>Eq(Path.GetExtension(f),".lrf"))){
+            var folder=Path.GetDirectoryName(side);
+            if(clips.Contains(Path.Combine(folder,Path.GetFileNameWithoutExtension(side))))djiDirs.Add(folder);
+        }
+        bool djiCard=djiDirs.Count!=0&&files.All(f=>{
+            string ext=Path.GetExtension(f);
+            if(Cards.IsRawStill(ext))return Eq(ext,".dng");
+            return !Cards.IsRawMovie(ext)&&(!Cards.IsMovieExt(ext)||djiDirs.Contains(Path.GetDirectoryName(f)));
+        });
+        if(djiDirs.Count>0)plan.Cameras.Add("DJI");
+        string inputRoot=plan.Root.TrimEnd(Path.DirectorySeparatorChar);
+        int scopeStart=inputRoot.LastIndexOf(Path.DirectorySeparatorChar)+1;
         var bySource=new Dictionary<string,Entry>(CI);
         var meta=new List<string>();
         foreach(string file in files){
             ct.ThrowIfCancellationRequested();
             string dir=Path.GetDirectoryName(file),ext=Path.GetExtension(file).ToLowerInvariant(),stem=Path.GetFileNameWithoutExtension(file);
-            string[] parts=dir.Split(Path.DirectorySeparatorChar);
+            string[] parts=dir.Substring(scopeStart).Split(Path.DirectorySeparatorChar);
             bool m4=M4(dir),dcim=Has(parts,"DCIM"),canon=CanonLayout(parts);
             bool thumb=Has(parts,"Thmbnl"),cinema=Has(parts,"CONTENTS","CLIPS001","XFAVC","CANON_RAW")||parts.Any(s=>Regex.IsMatch(s,@"^CLIPS\d{3}$",RegexOptions.IgnoreCase));
             bool proxy=Has(parts,"THM","THUMBNAIL","THUMBNAILS","PREVIEW","PROXY","THMBNL","CANONMSC","SUB","M4ROOT","AVF_INFO","MISC","PRIVATE")&&!dcim;
             bool rawpic=Cards.IsRawStill(ext),jpeg=Cards.IsJpeg(ext),rawvid=Cards.IsRawMovie(ext);
             bool sonyLayout=false;
             for(var up=new DirectoryInfo(dir);up!=null&&In(plan.Root,up.FullName);up=up.Parent){
-                if(cards.Contains(up.FullName)&&!canon&&!dcim){sonyLayout=true;break;}
+                if(cards.Contains(up.FullName)&&((!canon&&!dcim)||(Has(parts,"Clip")&&!cinema))){sonyLayout=true;break;}
             }
             Kind? k=null;
-            if(ext==".mxf"&&(sonyLayout||(!canon&&!dcim&&!Cards.CanonMxf(file)))) {
+            if(ext==".mxf"&&(sonyLayout||(!canon&&(!dcim||Has(parts,"Clip"))&&!Cards.CanonMxf(file)))) {
+                hasRaw=true;
                 if(!xocn)continue;
                 k=Kind.Mxf;plan.MX++;plan.Cameras.Add("Sony MXF");
                 string owner=dir;
@@ -156,15 +173,18 @@ sealed partial class Plan {
                 }
                 sony.Add(owner);
             }else if(m4&&Cards.InSet(ext,".mp4",".mov")){
+                hasNormal=true;
                 if(!mp)continue;
                 k=Kind.Movie;plan.Movies++;plan.Cameras.Add("Sony M4ROOT");
             }else if(rawvid||Cards.IsMovieExt(ext)){
-                if(!videos)continue;
+                if(!videos&&((!xocn&&!mp)||(hasRaw&&hasNormal)))continue;
                 bool raw=rawvid;
                 if(Cards.InSet(ext,".mp4",".mov",".m4v")){
                     bool known;raw=Cards.RawContainer(file,out known);
-                    if(!known)plan.Notices.Add("未识别视频编码，暂存入非RAW，请核对    "+file);
+                    if(videos&&!known)plan.Notices.Add("未识别视频编码，暂存入非RAW，请核对    "+file);
                 }
+                if(raw)hasRaw=true;else hasNormal=true;
+                if(!videos)continue;
                 if(raw){k=Kind.RawVideo;plan.RawVideos++;}else{k=Kind.Video;plan.Videos++;}
                 if(ext==".crm"||canon||ext==".mxf")plan.Cameras.Add("Canon");
                 else if(ext==".nev"||ext==".r3d"||parts.Any(s=>s.IndexOf("NIK",StringComparison.OrdinalIgnoreCase)>=0))plan.Cameras.Add("Nikon");
@@ -172,9 +192,15 @@ sealed partial class Plan {
                        (!clips.Contains(Path.Combine(dir,stem))||dcim)&&!sonyLayout)){
                 if(!photos)continue;
                 if(rawpic){k=Kind.RawPhoto;plan.RawPhotos++;}else{k=Kind.Jpeg;plan.Jpegs++;}
+                if(ext==".rw2")plan.Cameras.Add("Panasonic");
+                if(ext==".raf")plan.Cameras.Add("Fujifilm");
+                if(ext==".3fr")plan.Cameras.Add("Hasselblad");
                 if(Cards.InSet(ext,".arw",".arq",".sr2",".srf")||parts.Any(s=>s.EndsWith("MSDCF",StringComparison.OrdinalIgnoreCase)))plan.Cameras.Add("Sony");
                 if(Cards.InSet(ext,".cr2",".cr3",".crw")||canon)plan.Cameras.Add("Canon");
                 if(Cards.InSet(ext,".nef",".nrw")||parts.Any(s=>s.IndexOf("NIK",StringComparison.OrdinalIgnoreCase)>=0))plan.Cameras.Add("Nikon");
+            }else if(jpeg&&djiCard){
+                if(!photos)continue;
+                k=Kind.Jpeg;plan.Jpegs++;
             }else {meta.Add(file);continue;}
             if(!byCamera&&(rawpic||jpeg||rawvid||ext==".mxf")&&sampled.Add(dir+"|"+ext)&&sampled.Count<=96){
                 string hint=Cards.ModelHint(file);if(hint!=null)plan.Cameras.Add(hint);
@@ -185,7 +211,7 @@ sealed partial class Plan {
             bySource.Add(file,item);plan.Items.Add(item);
         }
 
-        if(plan.MediaCount==0)throw new IOException("未找到所选素材，请检查输入目录与分类选项。");
+        plan.SplitVideo=hasRaw&&hasNormal;
         var groups=plan.Items.GroupBy(x=>Path.Combine(Path.GetDirectoryName(x.Src),x.Stem),CI).ToDictionary(g=>g.Key,g=>g.ToList(),CI);
         foreach(var g in groups.Values){
             var r=g.FirstOrDefault(x=>x.Type==Kind.RawPhoto);
@@ -195,7 +221,7 @@ sealed partial class Plan {
         foreach(string path in meta){
             ct.ThrowIfCancellationRequested();
             string dir=Path.GetDirectoryName(path),ext=Path.GetExtension(path).ToLowerInvariant(),stem=Path.GetFileNameWithoutExtension(path);
-            var parts=dir.Split(Path.DirectorySeparatorChar);
+            var parts=dir.Substring(scopeStart).Split(Path.DirectorySeparatorChar);
             bool isThumb=Has(parts,"Thmbnl");
             bool movie=M4(dir);
             Entry lead=null;
@@ -207,15 +233,20 @@ sealed partial class Plan {
                 }
             }
             Kind? k=null;
+            bool dji=djiCard||djiDirs.Contains(dir);
+            if(dji&&ext==".thm")continue;
+            if(dji&&!videos)continue;
             if(movie&&ext==".xml"&&mp&&plan.Movies>0)k=Kind.MovieMeta;
+            else if(lead!=null&&lead.Type==Kind.Mxf&&ext==".xml")k=Kind.Meta;
             else if(isThumb&&xocn&&plan.MX>0&&Cards.InSet(ext,".jpg",".jpeg",".jpe",".png",".bmp",".thm")&&sony.Any(s=>In(s,path)))k=Kind.Thumb;
             else if(lead!=null&&(lead.Type==Kind.RawVideo||lead.Type==Kind.Video)||dirs.ContainsKey(dir)&&!isThumb){
                 var refItem=lead??dirs[dir][0];
                 bool raw=refItem.Type==Kind.RawVideo;
                 if(ext==".xml")k=raw?Kind.RawSide:Kind.VideoSide;
                 else if(Cards.IsSide(ext)||Cards.IsJpeg(ext))k=raw?Kind.RawPreview:Kind.VideoPreview;
-            }else if(!movie&&ext==".xml"&&xocn&&plan.MX>0&&!Has(parts,"M4ROOT","DCIM","CONTENTS")&&sony.Any(s=>In(s,path)))k=Kind.Meta;
-            if(!k.HasValue){if(!movie&&!isThumb)skipped.Add(path);continue;}
+            }else if(!movie&&ext==".xml"&&xocn&&plan.MX>0&&!Has(parts,"M4ROOT","CONTENTS")&&sony.Any(s=>In(s,path))&&(!Has(parts,"DCIM")||Has(parts,"Clip")||sony.Contains(dir)))k=Kind.Meta;
+            if(!k.HasValue){if(dji||(!movie&&!isThumb))skipped.Add(path);continue;}
+            if(dji&&ext==".srt")k=(lead??dirs[dir][0]).Type==Kind.RawVideo?Kind.RawSubtitle:Kind.Subtitle;
             var e=new Entry(path,k.Value){Lead=lead};
             if(bySource.ContainsKey(path))throw new IOException("发现路径重复。"+path);
             bySource[path]=e;plan.Items.Add(e);
@@ -226,6 +257,18 @@ sealed partial class Plan {
                 if(bySource.TryGetValue(Path.Combine(up.FullName,"Thmbnl",e.Stem+"T01.jpg"),out jpg)){if(jpg.Lead==null)jpg.Lead=e;break;}
             }
         }
+        // Resolve all destinations once, before review, duplicate checks and copying.
+        foreach(var e in plan.Items)e.Sub=Cards.Folder(e.Type,plan.SplitVideo);
+        for(int i=skipped.Count-1;i>=0;i--){
+            var path=skipped[i];var dir=Path.GetDirectoryName(path);
+            if(!djiCard&&!djiDirs.Contains(dir))continue;
+            if(Cards.InSet(Path.GetExtension(path),".lrf",".thm")){skipped.RemoveAt(i);continue;}
+            if(!videos)continue;
+            string relative=dir.Substring(plan.Root.TrimEnd(Path.DirectorySeparatorChar).Length).TrimStart(Path.DirectorySeparatorChar);
+            plan.Items.Add(new Entry(path,Kind.VideoPreview){Sub=Path.Combine("其他文件",relative)});
+            skipped.RemoveAt(i);
+        }
+        if(plan.Items.Count==0)throw new IOException("未找到所选素材，请检查输入目录与分类选项。");
         plan.Others=skipped.Count;
         if(plan.Others>0){
             plan.Notices.Add("有 "+plan.Others+" 个其他文件未列入归档，最多列举 30 项。");

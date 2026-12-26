@@ -1,6 +1,6 @@
-SoraCopy Mac.V01.1   |   构建说明
+SoraCopy Mac.V01.2.1   |   构建说明
 
-Mac/SoraCopy.csproj 采用 .NET 8、Avalonia 11.3.24、运行时 8.0.34，发布为独立的 osx-arm64 和 osx-x64 应用。Mac/App.cs、Mac/CameraUI.cs 是主界面和相机编辑面板，Mac/Finder.cs 调用 NSWorkspace 设置 Finder 文件图标。Cards.cs、Archive.cs、Metadata.cs、Engine.cs、Link.cs 延续 Windows V01.1 的分类、归档、读写及缩略图配对逻辑，使用 SORA_MAC 选择平台实现。
+Mac/SoraCopy.csproj 采用 .NET 8、Avalonia 11.3.24、运行时 8.0.34，发布为独立的 osx-arm64 和 osx-x64 应用。Mac/App.cs、Mac/CameraUI.cs 是主界面和相机编辑面板，Mac/Finder.cs 调用 NSWorkspace 设置 Finder 文件图标。Cards.cs、Archive.cs、Metadata.cs、Engine.cs、Link.cs 延续 Windows V01.2.1 的分类、归档、读写及缩略图配对逻辑，使用 SORA_MAC 选择平台实现。
 
 需要 .NET SDK 8、PowerShell 7、Node.js 及 apple-codesign 0.29.0 (rcodesign)。
 https://github.com/indygreg/apple-platform-rs/releases/tag/apple-codesign%2F0.29.0

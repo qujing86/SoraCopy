@@ -96,6 +96,15 @@ partial class Desk:Window {
     readonly Border plate=new Border();
     readonly Canvas root=new Canvas{Width=960,Height=684};
     readonly SparkBar meter=new SparkBar();
+    readonly CopyLight light=new CopyLight();
+    IBrush idlePlate;
+    int frameCycle;
+    void EndLights(){
+        ++frameCycle;
+        light.SetActive(false);
+        if(idlePlate!=null){plate.Background=idlePlate;idlePlate=null;}
+        meter.Heat=0;meter.InvalidateVisual();
+    }
     readonly TextBlock[] stats=new TextBlock[4],titles=new TextBlock[4];
     TextBlock phase,filename,progress,summary,note,free;
     Button go,refresh,details,config;
@@ -112,7 +121,7 @@ partial class Desk:Window {
     string[] args;
     public Desk(string[] paths){
         args=paths;
-        Title="SoraCopy   Mac.V01.1";
+        Title="SoraCopy   Mac.V01.2.1";
         Width=960;Height=684;MinWidth=640;MinHeight=456;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
 #if SORA_PROOF
@@ -125,6 +134,7 @@ partial class Desk:Window {
         plate.Child=root;plate.CornerRadius=new CornerRadius(16);
         Content=new Viewbox{Child=plate,Stretch=Stretch.Uniform};
         Draw();
+        Put(root,light,0,0,960,684);
         Restore();ready=true;Changed();
         Closing+=(s,e)=>{
             if(cameraPanel.IsVisible){e.Cancel=true;DismissCamera();return;}
@@ -164,7 +174,7 @@ partial class Desk:Window {
     void Draw(){
         Txt(root,"拷卡工作台",34,23,24,paper,true);
         var version=Put(root,new Border{CornerRadius=new CornerRadius(9),Background=Paint("#1815CFAA")},167,29,101,27);
-        version.Child=new TextBlock{Text="Mac.V01.1",Foreground=accent,FontSize=14,FontWeight=FontWeight.SemiBold,HorizontalAlignment=H.Center,VerticalAlignment=V.Center};
+        version.Child=new TextBlock{Text="Mac.V01.2.1",Foreground=accent,FontSize=14,FontWeight=FontWeight.SemiBold,HorizontalAlignment=H.Center,VerticalAlignment=V.Center};
         using(var stream=typeof(Desk).Assembly.GetManifestResourceStream("SoraCopy.Avatar.png"))
             Put(root,new Image{Source=new Bitmap(stream),Stretch=Stretch.Uniform},585,13,58,58);
         var name=Put(root,new StackPanel{Orientation=Orientation.Horizontal,Spacing=0},655,24);
@@ -181,8 +191,8 @@ partial class Desk:Window {
         PathBox(a,input,71,"选择卡根目录或素材目录");PathBox(a,output,151,"选择或输入归档位置");
         DrawCameraSwitch(a);
         Txt(b,"归档选项",23,19,18,null,true);
-        string[] labels={"索尼 X-OCN / MXF","索尼 M4ROOT","照片 RAW + JPG","佳能 / 尼康视频","回读校验"};
-        string[] dest={"MXF","片段","Picture","video","SHA-256"};
+        string[] labels={"索尼 X-OCN / MXF","索尼 M4ROOT","照片 RAW + JPG","其他相机视频","回读校验"};
+        string[] dest={"video","video","Picture","video","SHA-256"};
         for(int i=0;i<5;i++){
             double y=62+46*i;
             Txt(b,labels[i],23,y,14,paper,true,155);
@@ -268,7 +278,7 @@ partial class Desk:Window {
         return await d.ShowDialog<bool>(this);
     }
     async Task Preferences(){
-        var c=new Canvas();var d=Dialog("偏好设置  ·  Mac.V01.1",502,397,c);
+        var c=new Canvas();var d=Dialog("偏好设置  ·  Mac.V01.2.1",502,397,c);
         Txt(c,"主题色",28,36,15);
         for(int i=0;i<6;i++){
             int id=i;
@@ -288,11 +298,11 @@ partial class Desk:Window {
         }
         var option=Put(c,new ToggleSwitch{IsChecked=finder,OnContent="用相机 JPG 设置 Finder 图标",OffContent="仅保留相机预览图"},28,207,442,41);
         option.IsCheckedChanged+=(s,e)=>finder=option.IsChecked==true;
-        var tip=Txt(c,"Finder 图标取决于磁盘格式和系统显示设置。原始预览均保存在 MXF/Thmbnl。",28,251,13,muted,false,439);tip.TextWrapping=TextWrapping.Wrap;
+        var tip=Txt(c,"Finder 图标取决于磁盘格式和系统显示设置。预览保存在原片旁的 Thmbnl 文件夹。",28,251,13,muted,false,439);tip.TextWrapping=TextWrapping.Wrap;
         var relink=Btn(c,"重新关联 MXF 预览",28,322,211,44,async()=>{
             d.Close();blocked=true;Buttons();
             try{
-                string dir=await Pick("选择 MXF 归档文件夹");
+                string dir=await Pick("选择归档目录、video、video/RAW 或旧版 MXF 文件夹");
                 if(dir!=null){
                     Thumb.SetIcons=finder;var notes=new List<string>();
                     int n=await Task.Run(()=>Thumb.Relink(dir,notes,CancellationToken.None));
@@ -332,7 +342,7 @@ partial class Desk:Window {
         filename.Text="";free.Text="";phase.Text="等待选择路径";
         stats[0].Text="0 B  /  —";stats[1].Text="0  /  —";stats[2].Text="—  MB/s";stats[3].Text="—";
         titles[2].Text="当前速度";titles[3].Text="预计剩余";
-        summary.Text="索尼、佳能、尼康  ·  选择路径后自动扫描。";note.Text="同名文件先比对，内容不同自动编号保留。";
+        summary.Text="选择路径后自动扫描，视频仅在 RAW 与非 RAW 混合时分层。";note.Text="同名文件先比对，内容不同自动编号保留。";
         string s=input.Text,d=output.Text;
         Buttons();
         if(string.IsNullOrWhiteSpace(s)||string.IsNullOrWhiteSpace(d))return;
@@ -384,9 +394,10 @@ partial class Desk:Window {
             c.Cancel();Buttons();
         }
     }
-    void Frame(TimeSpan unused){
-        if(!busy||job==null)return;
+    void Frame(int cycle, Action<TimeSpan> next){
+        if(!busy||job==null||cycle!=frameCycle)return;
         double t=clock.Elapsed.TotalSeconds,dt=Math.Clamp(t-frameTime,.001,.065);frameTime=t;
+        if(WindowState!=WindowState.Minimized)light.Tick(t,(byte)(255*(100-opacity)/100));
         var m=job.UI;
         long copied=Interlocked.Read(ref m.Copied),verified=Interlocked.Read(ref m.Checked),traffic=Interlocked.Read(ref m.Traffic);
         double total=plan.Bytes*(job.Verify?2d:1d);
@@ -404,7 +415,7 @@ partial class Desk:Window {
             stats[2].Text=rate>0?Size((long)rate)+"/s":"—";
             stats[3].Text=copied+verified==0?"—":Clock((total-copied-verified)*t/(copied+verified));
         }
-        RequestAnimationFrame(Frame);
+        RequestAnimationFrame(next);
     }
     async Task Run(){
         if(plan==null||busy||blocked)return;
@@ -414,7 +425,15 @@ partial class Desk:Window {
         Buttons();Thumb.SetIcons=finder;
         try{
             job=new Transfer(plan,sw[4].IsChecked==true,active.Token);
-            clock.Restart();RequestAnimationFrame(Frame);phase.Text="开始拷卡";
+            clock.Restart();
+            int cycle=++frameCycle;
+            idlePlate=plate.Background;
+            light.SetActive(true);
+            light.Tick(0,(byte)(255*(100-opacity)/100));
+            plate.Background=light.Back;
+            Action<TimeSpan> next=null;
+            next=_=>Frame(cycle,next);
+            RequestAnimationFrame(next);phase.Text="开始拷卡";
             await Task.Run(()=>job.Run());endAt=clock.Elapsed.TotalSeconds;
             await Task.Delay(190);clock.Stop();
             completed=true;meter.Value=100;progress.Text="100%";
@@ -426,10 +445,11 @@ partial class Desk:Window {
             summary.Text="新拷 "+(plan.Items.Count-job.Skipped)+" 个   ·   复用 "+job.Skipped+" 个   ·   自动编号 "+job.Renamed+" 个";
             note.Text=(plan.MX>0?"预览配对 "+job.Previews+" / "+plan.MX+"。":"")+(plan.Notices.Count>0?"有提示，请查看清单。":"拷卡记录已保存。");
         }catch(Exception ex){
+            EndLights();
             phase.Text=ex is OperationCanceledException?"已取消":"拷贝中断";
             note.Text="已完成的文件保留。请重新扫描后继续。";plan.Existing=Math.Max(plan.Existing,1);
             if(!(ex is OperationCanceledException))await Alert(ex.Message);
-        }finally{clock.Stop();active.Dispose();active=null;busy=false;meter.Heat=0;meter.InvalidateVisual();Buttons();}
+        }finally{clock.Stop();EndLights();active.Dispose();active=null;busy=false;Buttons();}
     }
 #if SORA_PROOF
     async Task TestUI(){
@@ -480,6 +500,7 @@ partial class Desk:Window {
             var task=Run();
             await Task.Delay(520);Snap("mac-running");await task;
             await Task.Delay(250);Snap("mac-end");
+            Need(!light.IsVisible&&plate.Background!=light.Back,"lighting cleanup");
             Need(completed&&job.Verify&&job.UI.Done==plan.Items.Count&&job.UI.Checked==plan.Bytes,"copy and verify");
             if(mode=="sample")Need(job.Previews==1,"preview");
             File.WriteAllText("mac-report.txt",plan.Choice.Label+" "+summary.Text+" "+note.Text+" "+phase.Text);

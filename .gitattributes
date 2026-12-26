@@ -8,3 +8,4 @@
 *.py text eol=lf
 *.cs text eol=lf
 *.md text eol=lf
+*.webp binary

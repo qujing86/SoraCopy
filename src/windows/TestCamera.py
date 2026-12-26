@@ -54,7 +54,7 @@ for i in range(2):
     result=call('mixed','cam-copy')
     assert ('new 104' if i==0 else 'reused 104') in result
     assert 'OK' in result
-assert (tmp/'mixed-output'/'261213-A7R5-123'/'MXF'/'XML'/'A032M01.XML').is_file()
+assert (tmp/'mixed-output'/'261213-A7R5-123'/'video'/'XML'/'A032M01.XML').is_file()
 assert (tmp/'mixed-output'/'261213-A7R5-123'/'Picture'/'JPG'/'IMG_032.JPG').is_file()
 assert (tmp/'mixed-output'/'261213-A7R5-123'/'Picture'/'RAW'/'IMG_004.ARW').is_file()
 video(tmp/'tie'/'Clip',1,'ILME-FX5','1100100',inner=('ILCE-1M2','0000999'))
