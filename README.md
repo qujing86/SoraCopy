@@ -1,9 +1,9 @@
 <p align="center"><img src="src/macos/SoraCopy-1024.png" width="116" alt="SoraCopy 图标"></p>
 <h1 align="center">SoraCopy</h1>
 <p align="center">从相机卡拷出素材，按拍摄日期、机型和机身尾号整理照片与视频。</p>
-<p align="center"><a href="https://github.com/qujing86/SoraCopy/releases/tag/v1.1.0">下载 V01.1</a> · <a href="docs/guide.md">使用指南</a> · <a href="docs/gallery.md">功能图解</a> · <a href="docs/build.md">从源码构建</a></p>
+<p align="center"><a href="https://github.com/qujing86/SoraCopy/releases/tag/v1.1.0">下载 V01.1</a> · <a href="docs/guide.md">使用指南</a> · <a href="docs/gallery.md">功能图解</a> · <a href="docs/windows-mxf-thumbnails.md">Windows 缩略图原理</a> · <a href="docs/build.md">从源码构建</a></p>
 
-拍完一场多机位活动，把每张卡分别交给 SoraCopy。打开「按相机编号归档」，确认识别出的目录名，再点「开始拷卡」。同一天的两台 FX5 可以通过机身尾号区分，照片、视频、预览和校验记录都归在对应目录里。
+选中相机卡和目标文件夹，SoraCopy 会把照片、视频和配套文件分开存放，默认逐个回读校验，并为有配套预览的索尼 FX5 原片关联缩略图。多机位拍摄时，逐张卡打开「按相机编号归档」，就能在文件夹名里看到拍摄日期、机型和机身尾号。
 
 ## 下载
 
@@ -39,6 +39,8 @@ Mac 版已内置运行环境，采用本地临时签名，尚未通过 Apple 公
 ![相机识别结果和目录编辑界面](docs/images/camera.png)
 
 ## 文件校验与缩略图
+
+**[Windows 上的 MXF 缩略图从哪里来？](docs/windows-mxf-thumbnails.md)** 了解相机 JPG 如何与原片配对、扩展会改动哪些设置，以及怎样还原和清理本地预览。
 
 - 默认开启 SHA-256 回读校验，核对通过后才使用正式文件名。同名且内容一致的文件可复用，内容不同则按组编号保留。
 - 索尼 FX5 的 MXF 可通过相机生成的 JPG 和 XML 关联缩略图。Windows 版为当前用户注册资源管理器缩略图扩展，可在偏好设置中还原。Mac 版使用 Finder 自定义图标，显示效果取决于磁盘格式和系统设置。
