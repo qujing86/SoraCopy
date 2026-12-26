@@ -43,7 +43,7 @@ foreach($arch in $names.Keys) {
 if($LASTEXITCODE -ne 0){throw 'Mac bundle verification failed.'}
 foreach($arch in $names.Keys) {
     $app=Join-Path $stage "release-$arch/SoraCopy.app"
-    $zip=Join-Path $OutDir ('SoraCopy-Mac.V01.2.1-'+$names[$arch]+'.zip')
+    $zip=Join-Path $OutDir ('SoraCopy-Mac.V01.2.2-'+$names[$arch]+'.zip')
     & node $zipper $app $zip
     if($LASTEXITCODE -ne 0){throw "Failed to create $zip"}
 }

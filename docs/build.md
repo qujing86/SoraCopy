@@ -1,6 +1,8 @@
 # 构建 SoraCopy V01.2.1
 
-发布包中的源码 ZIP 解压后直接包含 windows 和 macos 文件夹。以下路径以 GitHub 仓库为准。
+[Mac.V01.2.2 · Windows V01.2.1](https://github.com/qujing86/SoraCopy/releases/tag/v1.2.2)
+
+Mac 专用源码包解压后包含 macos 文件夹。要构建两个平台，请使用本次发布的仓库源码。以下路径以 GitHub 仓库为准。
 
 两个平台的源码分别放在 `src/windows` 和 `src/macos`，可独立构建。示例均从仓库根目录运行。
 

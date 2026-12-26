@@ -34,24 +34,24 @@ def check_app(data,arch):
         return data[pos:pos+size]
     assert 'System.Private.CoreLib.dll' in entries and 'Avalonia.Native.dll' in entries
     dll=read('SoraCopy.dll')
-    assert b'Mac.V01.2.1' in dll and (src/'Avatar.png').read_bytes() in dll
+    assert b'Mac.V01.2.2' in dll and (src/'Avatar.png').read_bytes() in dll
     assert '按相机编号归档'.encode('utf-16le') in dll
     assert all(t not in dll for t in [b'TestUI',b'proof-options',b'SORA_PROOF'])
     rt=json.loads(read('SoraCopy.runtimeconfig.json'))['runtimeOptions']
     assert rt['includedFrameworks'][0]['name']=='Microsoft.NETCore.App'
     deps=json.loads(read('SoraCopy.deps.json'))
     assert deps['runtimeTarget']['name'].endswith('/osx-'+arch)
-    assert 'SoraCopy/1.2.1' in deps['libraries']
+    assert 'SoraCopy/1.2.2' in deps['libraries']
     print('  Embedded app, UI, avatar and runtime OK',len(entries),arch)
 for arch,name,cpu in [('arm64','Apple-Silicon',0x100000c),('x64','Intel',0x1000007)]:
-    file=dist/('SoraCopy-Mac.V01.2.1-'+name+'.zip')
+    file=dist/('SoraCopy-Mac.V01.2.2-'+name+'.zip')
     print(file.name,sha(file.read_bytes()).hex())
     with zipfile.ZipFile(file) as z:
         assert z.testzip() is None
         assert len(z.namelist())==8 and all(p.startswith(prefix) for p in z.namelist())
         read=lambda p:z.read(prefix+p)
         info=plistlib.loads(read('Info.plist'))
-        assert info['CFBundleExecutable']=='SoraCopy' and info['CFBundleShortVersionString']=='1.2.1'
+        assert info['CFBundleExecutable']=='SoraCopy' and info['CFBundleShortVersionString']=='1.2.2'
         assert info['CFBundleIconFile']=='SoraCopy.icns' and info['LSMinimumSystemVersion']=='12.0'
         res=plistlib.loads(read('_CodeSignature/CodeResources'))['files2']
         icon=read('Resources/SoraCopy.icns')

@@ -1,4 +1,4 @@
-SoraCopy Mac.V01.2.1  /  Third-party notices
+SoraCopy Mac.V01.2.2  /  Third-party notices
 
 Framework and integration libraries
 

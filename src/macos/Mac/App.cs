@@ -121,7 +121,7 @@ partial class Desk:Window {
     string[] args;
     public Desk(string[] paths){
         args=paths;
-        Title="SoraCopy   Mac.V01.2.1";
+        Title="SoraCopy   Mac.V01.2.2";
         Width=960;Height=684;MinWidth=640;MinHeight=456;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
 #if SORA_PROOF
@@ -133,6 +133,7 @@ partial class Desk:Window {
         else FontFamily=new FontFamily("PingFang SC, Helvetica Neue");
         plate.Child=root;plate.CornerRadius=new CornerRadius(16);
         Content=new Viewbox{Child=plate,Stretch=Stretch.Uniform};
+        ConfigureCopyColors();
         Draw();
         Put(root,light,0,0,960,684);
         Restore();ready=true;Changed();
@@ -174,7 +175,7 @@ partial class Desk:Window {
     void Draw(){
         Txt(root,"拷卡工作台",34,23,24,paper,true);
         var version=Put(root,new Border{CornerRadius=new CornerRadius(9),Background=Paint("#1815CFAA")},167,29,101,27);
-        version.Child=new TextBlock{Text="Mac.V01.2.1",Foreground=accent,FontSize=14,FontWeight=FontWeight.SemiBold,HorizontalAlignment=H.Center,VerticalAlignment=V.Center};
+        version.Child=new TextBlock{Text="Mac.V01.2.2",Foreground=accent,FontSize=14,FontWeight=FontWeight.SemiBold,HorizontalAlignment=H.Center,VerticalAlignment=V.Center};
         using(var stream=typeof(Desk).Assembly.GetManifestResourceStream("SoraCopy.Avatar.png"))
             Put(root,new Image{Source=new Bitmap(stream),Stretch=Stretch.Uniform},585,13,58,58);
         var name=Put(root,new StackPanel{Orientation=Orientation.Horizontal,Spacing=0},655,24);
@@ -217,10 +218,32 @@ partial class Desk:Window {
         go=Btn(root,"开始拷卡",781,602,147,46,()=>{if(busy)_=Stop();else if(completed)Open(plan.Out,false);else _=Run();},true);
         DrawCameraEditor();
     }
+    // Keep the controls genuinely disabled during transfer. Only their presentation
+    // changes, so keyboard, drag/drop and pointer input remain locked.
+    void ConfigureCopyColors(){
+        var knob=Paint("#102032");
+        var track=Paint("#DD182335");
+        var outline=Paint("#8496AD");
+        var offKnob=Paint("#CBD6E5");
+        foreach(string state in new[]{"","PointerOver","Pressed","Disabled"}){
+            Resources["ToggleSwitchFillOn"+state]=accent;
+            Resources["ToggleSwitchStrokeOn"+state]=accent;
+            Resources["ToggleSwitchKnobFillOn"+state]=knob;
+            Resources["ToggleSwitchFillOff"+state]=track;
+            Resources["ToggleSwitchStrokeOff"+state]=outline;
+            Resources["ToggleSwitchKnobFillOff"+state]=offKnob;
+        }
+    }
     void PathBox(Canvas panel,TextBox box,int y,string hint){
         Put(panel,box,23,y,402,46);box.Watermark=hint;box.CornerRadius=new CornerRadius(10);
         box.FontSize=14;box.VerticalContentAlignment=V.Center;box.Padding=new Thickness(12,0);
-        box.Background=Paint("#4A09101D");box.BorderBrush=Paint("#20FFFFFF");
+        box.Foreground=paper;
+        box.Background=Paint("#BA09101D");box.BorderBrush=Paint("#42FFFFFF");
+        box.Resources["TextControlForegroundDisabled"]=paper;
+        box.Resources["TextControlBackgroundDisabled"]=box.Background;
+        box.Resources["TextControlBorderBrushDisabled"]=box.BorderBrush;
+        box.Resources["TextControlForegroundPointerOver"]=paper;
+        box.Resources["TextControlBackgroundPointerOver"]=Paint("#DE101B2B");
         box.TextChanged+=(s,e)=>{ToolTip.SetTip(box,box.Text);if(!box.IsFocused)box.CaretIndex=box.Text?.Length??0;Changed();};
         box.LostFocus+=(s,e)=>{box.CaretIndex=box.Text?.Length??0;};
         Btn(panel,"选择…",435,y,95,46,async()=>{
@@ -243,7 +266,6 @@ partial class Desk:Window {
         plate.Background=new SolidColorBrush(Color.FromArgb((byte)(255*(100-opacity)/100),18,25,37));
         if(!busy)go.Background=accent;
         Resources["SystemControlHighlightAccentBrush"]=accent;
-        Resources["ToggleSwitchFillOn"]=accent;
         RefreshCamera();
     }
     void Save(){
@@ -278,7 +300,7 @@ partial class Desk:Window {
         return await d.ShowDialog<bool>(this);
     }
     async Task Preferences(){
-        var c=new Canvas();var d=Dialog("偏好设置  ·  Mac.V01.2.1",502,397,c);
+        var c=new Canvas();var d=Dialog("偏好设置  ·  Mac.V01.2.2",502,397,c);
         Txt(c,"主题色",28,36,15);
         for(int i=0;i<6;i++){
             int id=i;
@@ -458,6 +480,40 @@ partial class Desk:Window {
             if(args?.Length!=3)throw new Exception("Use test input, dedicated output and a scenario name.");
             string mode=args[2];
             void Need(bool cond,string error){if(!cond)throw new Exception(error);}
+            if(mode=="colors"){
+                ready=false;
+                input.Text="/Volumes/EOS_DIGITAL/DCIM/100EOSR6/";
+                output.Text="/Volumes/Studio/项目素材/第一天/";
+                free.Text="可用 630 GB";
+                opacity=40;
+                summary.Text="1429 照片   ·   0 RAW 视频   ·   0 非 RAW";
+                note.Text="将逐文件回读校验。";
+                for(int i=0;i<6;i++){
+                    theme=i;
+                    ColorsNow();
+                    byCamera.IsChecked=i%2==1;
+                    sw[0].IsChecked=i!=2;
+                    sw[2].IsChecked=i!=3;
+                    sw[4].IsChecked=i!=5;
+                    busy=true;
+                    active=new CancellationTokenSource();
+                    Buttons();
+                    Need(!input.IsEffectivelyEnabled&&!output.IsEffectivelyEnabled&&!byCamera.IsEffectivelyEnabled&&
+                        sw.All(s=>!s.IsEffectivelyEnabled)&&go.IsEnabled,"locked controls");
+                    idlePlate=plate.Background;
+                    light.SetActive(true);light.Tick(.18+i*1.5,153);plate.Background=light.Back;
+                    meter.Heat=1;meter.Seconds=.18;meter.Value=7.7;meter.InvalidateVisual();
+                    phase.Text="正在拷贝";filename.Text="IMG_0785.JPG";progress.Text="7.7%";
+                    stats[0].Text="637 MB  /  8.32 GB";stats[1].Text="106  /  1429";stats[2].Text="154 MB/s";stats[3].Text="01:39";
+                    await Task.Delay(260);
+                    Snap("theme-"+i);
+                    EndLights();busy=false;active.Dispose();active=null;Buttons();
+                    Need(input.IsEffectivelyEnabled&&output.IsEffectivelyEnabled&&byCamera.IsEffectivelyEnabled&&
+                        sw.All(s=>s.IsEffectivelyEnabled)&&CameraOn==(i%2==1)&&sw[4].IsChecked==(i!=5),"restore state");
+                }
+                File.WriteAllText("mac-report.txt","All six theme states and control locks OK");
+                return;
+            }
             async Task WaitScan(){
                 await Task.Delay(500);
                 for(int i=0;i<500&&waiting;i++)await Task.Delay(50);

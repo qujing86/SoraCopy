@@ -1,7 +1,7 @@
 <p align="center"><img src="src/macos/SoraCopy-1024.png" width="116" alt="SoraCopy 图标"></p>
 <h1 align="center">SoraCopy</h1>
 <p align="center">把相机卡上的照片和视频拷到指定目录，自动分类、回读校验，并为索尼 FX5 原片关联预览。</p>
-<p align="center"><a href="https://github.com/qujing86/SoraCopy/releases/tag/v1.2.1">下载 V01.2.1</a> · <a href="docs/guide.md">使用指南</a> · <a href="docs/gallery.md">功能图解</a> · <a href="docs/windows-mxf-thumbnails.md">Windows 缩略图原理</a> · <a href="docs/build.md">源码构建</a></p>
+<p align="center"><a href="https://github.com/qujing86/SoraCopy/releases/tag/v1.2.2">下载 Windows 与 macOS 版</a> · <a href="docs/guide.md">使用指南</a> · <a href="docs/gallery.md">功能图解</a> · <a href="docs/windows-mxf-thumbnails.md">Windows 缩略图原理</a> · <a href="docs/build.md">源码构建</a></p>
 
 ## 拷完后，照片和视频放在哪里？
 
@@ -38,17 +38,23 @@
 
 **从 V01.1 升级**　索尼原来的 `MXF/` 和 `片段/` 已并入 `video/`。分层依据是本次输入范围内检测到的视频。选择同一个卡根目录分两次勾选，两次仍按同一规则归档。旧素材不会自动搬迁，向同一目录追加不同卡时也不会重排之前的文件。
 
-## 下载 SoraCopy V01.2.1
+## 下载与本次更新
+
+**Mac.V01.2.2 修复了拷贝时路径和开关一起变灰的问题。** 输入、输出路径改用深底浅色文字。已开启的开关保留所选主题色，关闭项保持灰色，拷贝期间仍会锁定设置。六种主题均已检查。归档规则和校验逻辑不变，Windows 继续使用 V01.2.1。
 
 | 系统 | 直接下载 | 打开方式 |
 | --- | --- | --- |
-| Windows 11 x64 | [Windows 版 EXE](https://github.com/qujing86/SoraCopy/releases/download/v1.2.1/SoraCopy-V01.2.1.exe) | 直接运行 |
-| macOS 12+，Apple M 系列 | [Apple Silicon 版 ZIP](https://github.com/qujing86/SoraCopy/releases/download/v1.2.1/SoraCopy-Mac.V01.2.1-Apple-Silicon.zip) | 解压后将 SoraCopy.app 拖到「应用程序」 |
-| macOS 12+，Intel | [Intel 版 ZIP](https://github.com/qujing86/SoraCopy/releases/download/v1.2.1/SoraCopy-Mac.V01.2.1-Intel.zip) | 同上 |
+| Windows 11 x64 | [Windows V01.2.1 · EXE](https://github.com/qujing86/SoraCopy/releases/download/v1.2.1/SoraCopy-V01.2.1.exe) | 直接运行 |
+| macOS 12+，Apple M 系列 | [Mac.V01.2.2 · Apple Silicon ZIP](https://github.com/qujing86/SoraCopy/releases/download/v1.2.2/SoraCopy-Mac.V01.2.2-Apple-Silicon.zip) | 解压后将 SoraCopy.app 拖到「应用程序」 |
+| macOS 12+，Intel | [Mac.V01.2.2 · Intel ZIP](https://github.com/qujing86/SoraCopy/releases/download/v1.2.2/SoraCopy-Mac.V01.2.2-Intel.zip) | 同上 |
 
-[双平台源码包](https://github.com/qujing86/SoraCopy/releases/download/v1.2.1/SoraCopy-V01.2.1-source.zip) · [下载文件的 SHA-256](https://github.com/qujing86/SoraCopy/releases/download/v1.2.1/SHA256SUMS.txt) · [使用指南](docs/guide.md) · [构建说明](docs/build.md)
+[Mac 修复版源码](https://github.com/qujing86/SoraCopy/releases/download/v1.2.2/SoraCopy-Mac.V01.2.2-source.zip) · [双平台仓库源码](https://github.com/qujing86/SoraCopy/archive/refs/tags/v1.2.2.zip) · [下载文件的 SHA-256](https://github.com/qujing86/SoraCopy/releases/download/v1.2.2/SHA256SUMS.txt) · [使用指南](docs/guide.md) · [构建说明](docs/build.md)
 
-Mac 版内置运行环境，使用本地临时签名，尚未通过 Apple 公证或 Mac 真机验证。首次打开可能遇到系统限制。
+已安装 Mac 旧版的用户请先退出 SoraCopy，再用解压后的应用替换旧版。Mac 版内置运行环境，使用本地临时签名，尚未通过 Apple 公证或 Mac 真机验证。首次打开可能遇到系统限制。
+
+![Mac 版拷贝界面演示，输入和输出路径清晰可读，开启项显示薄荷绿，关闭项为灰色](docs/images/v122/mac-copy.png)
+
+*上图为 Mac 版界面测试画面，路径与进度为演示数据。*
 
 ## 第一次使用
 

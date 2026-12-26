@@ -1,4 +1,4 @@
-82df3f5ae45951b1e77691ea1594b25de83de23ab5e908ba3ccab018e5d8aa01  SoraCopy-Mac.V01.2.1-Apple-Silicon.zip
-bfd1ce932bad8dbbd64d0e3b022e5ae01e7431b45dbdccc625f14d542f15ad41  SoraCopy-Mac.V01.2.1-Intel.zip
-23e4c4c47fd63a07470818e2988c8e374243bd4e7be4bd2ca99019c23333b018  SoraCopy-V01.2.1-source.zip
+1ea35e04b32163e2bcf7b17648affeae43b997ab88535a10ab80786af8a795d5  SoraCopy-Mac.V01.2.2-Apple-Silicon.zip
+0d62b03fb580826d668fce5516055d913610caed012e7abfc3fdd90605fdcc4d  SoraCopy-Mac.V01.2.2-Intel.zip
+2fd05c7492b2fc69b1d8332ee91ece5cec0144f3489416499300d96636558223  SoraCopy-Mac.V01.2.2-source.zip
 7ed374813fbbe7f60fb3dd406585f75dc5ead99a2b0cc989035795497e44e798  SoraCopy-V01.2.1.exe

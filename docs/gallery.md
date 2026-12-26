@@ -1,4 +1,6 @@
-# SoraCopy V01.2.1 功能图解
+# SoraCopy 功能图解
+
+[Mac.V01.2.2 · Windows V01.2.1](https://github.com/qujing86/SoraCopy/releases/tag/v1.2.2)
 
 ## 01　视频保存位置
 
@@ -26,8 +28,14 @@
 
 [查看静态截图](images/v121/copy.png)
 
-## 06　外观与预览管理
+## 06　Mac 拷贝状态
+
+**Mac.V01.2.2 修复了拷贝时路径和开关一起变灰的问题。** 输入、输出路径改用深底浅色文字。已开启的开关保留所选主题色，关闭项保持灰色，拷贝期间仍会锁定设置。六种主题均已检查。归档规则和校验逻辑不变，Windows 继续使用 V01.2.1。
+
+![Mac 版拷贝界面演示，输入和输出路径清晰可读，开启项显示薄荷绿，关闭项为灰色](images/v122/mac-copy.png)
+
+## 07　外观与预览管理
 
 ![Windows 偏好设置](images/v121/settings.png)
 
-[完整指南](guide.md) · [下载 V01.2.1](https://github.com/qujing86/SoraCopy/releases/tag/v1.2.1)
+[完整指南](guide.md) · [下载最新版](https://github.com/qujing86/SoraCopy/releases/tag/v1.2.2)
